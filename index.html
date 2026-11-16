@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ปิดงานประจำเดือน FA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark-teal header band (SC intranet look) with tabs + month popover, then a work area of white panels on a cool grey ground */
+:root{
+  --bg:#eef3f3; --surface:#ffffff; --surface-2:#f6f9f9; --ink:#122a2c; --muted:#5a6f71; --line:#d8e2e2;
+  --brand:#0f3b3e; --brand-2:#174f52; --brand-ink:#ffffff; --brand-muted:#a9c6c7; --accent:#1d6fb8;
+  --ok:#17784a; --ok-bg:#e3f4ea; --warn:#a96200; --warn-bg:#fdf0dc; --bad:#bf3328; --bad-bg:#fbe7e5; --na:#7b8a8b; --na-bg:#eceff0;
+  --hatch:#e4eaea; --s1:#2a78d6; --s2:#eb6834; --st-crit:#d03b3b; --st-warn:#eda100; --grid:#e3eaea; --sel:rgba(29,111,184,.08);
+  --f-display:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1617; --surface:#132123; --surface-2:#182a2c; --ink:#e2ecec; --muted:#93a7a8; --line:#24383a;
+  --brand:#0a2b2d; --brand-2:#123d40; --brand-ink:#f2f7f7; --brand-muted:#8fb2b3; --accent:#6aaee8;
+  --ok:#4cc48a; --ok-bg:#163527; --warn:#e3a547; --warn-bg:#3a2a12; --bad:#f07a6e; --bad-bg:#3c1c19; --na:#8d9c9d; --na-bg:#1e2c2e;
+  --hatch:#1b2a2c; --s1:#3987e5; --s2:#d95926; --st-crit:#e06060; --st-warn:#c98500; --grid:#22363a; --sel:rgba(106,174,232,.10); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1617; --surface:#132123; --surface-2:#182a2c; --ink:#e2ecec; --muted:#93a7a8; --line:#24383a;
+  --brand:#0a2b2d; --brand-2:#123d40; --brand-ink:#f2f7f7; --brand-muted:#8fb2b3; --accent:#6aaee8;
+  --ok:#4cc48a; --ok-bg:#163527; --warn:#e3a547; --warn-bg:#3a2a12; --bad:#f07a6e; --bad-bg:#3c1c19; --na:#8d9c9d; --na-bg:#1e2c2e;
+  --hatch:#1b2a2c; --s1:#3987e5; --s2:#d95926; --st-crit:#e06060; --st-warn:#c98500; --grid:#22363a; --sel:rgba(106,174,232,.10); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+header.top{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:var(--brand-ink)}
+header.top .wrap{padding-block:18px 0;display:grid;gap:14px}
+.brandrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.brandrow h1{font-family:var(--f-display);font-weight:700;font-size:22px;margin:0;letter-spacing:.2px;text-wrap:balance}
+.brandrow .sub{color:var(--brand-muted);font-size:13px}
+.hctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.monthpick{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:4px}
+.monthpick > button{background:none;border:0;color:var(--brand-ink);border-radius:7px;cursor:pointer}
+.monthpick .arr{width:32px;height:36px;font-size:16px}
+.monthpick .arr:disabled{opacity:.35;cursor:default}
+.monthpick > button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.mbtn{min-width:150px;text-align:center;padding:2px 10px;font-family:var(--f-display);font-weight:600;font-size:15px;line-height:1.25}
+.mbtn small{display:block;font-family:var(--f-body);font-weight:400;font-size:11px;color:var(--brand-muted)}
+.mbtn .car{font-size:11px;margin-left:4px;opacity:.8}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--brand-ink);border-radius:10px;padding:0 12px;height:46px;cursor:pointer;font-size:13px}
+.iconbtn:hover{background:rgba(255,255,255,.14)}
+.iconbtn .ic{font-size:16px;line-height:1}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{color:var(--brand-muted);text-decoration:none;padding:10px 14px 11px;border-radius:9px 9px 0 0;font-weight:500;white-space:nowrap}
+nav.tabs a:hover{color:var(--brand-ink)}
+nav.tabs a[aria-current="page"]{background:var(--bg);color:var(--ink)}
+
+.pop{position:fixed;z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(8,30,32,.22);padding:12px;width:292px}
+.pop-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pop-h b{font-family:var(--f-display);font-size:16px}
+.pop-h button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer}
+.pop-h button:disabled{opacity:.35;cursor:default}
+.pop-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pop-g button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 0;cursor:pointer;font-size:13px;position:relative}
+.pop-g button:hover:not(:disabled){background:var(--surface-2)}
+.pop-g button:disabled{opacity:.35;cursor:default}
+.pop-g button.cur{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.pop-g button.in{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
+.pop-g button.now::after{content:"";position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.pop-f{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+.pop-f button{background:none;border:0;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+
+main{padding-block:20px 48px}
+.notice{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px;margin-bottom:16px;color:var(--muted)}
+.notice.warn{border-color:var(--warn);background:var(--warn-bg);color:var(--ink)}
+.notice.auth{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;color:var(--ink)}
+.notice.auth > span:first-child{margin-right:auto}
+.notice.auth input{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 9px;width:160px;max-width:100%}
+.notice.auth .err{color:var(--bad);font-size:13px;width:100%;text-align:right}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:32px 20px;text-align:center;color:var(--muted)}
+.empty h2{font-family:var(--f-display);color:var(--ink);margin:0 0 6px;font-size:18px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center}
+.chips .lab{font-size:12px;color:var(--muted);margin-right:4px;letter-spacing:.3px}
+.chips .gap{width:10px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.chips select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+
+.tasks{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.tasks{grid-template-columns:1fr}}
+.colist{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media (max-width:820px){.colist{display:flex;overflow-x:auto;border-radius:10px}.colist button{min-width:170px;border-bottom:0!important;border-right:1px solid var(--line)}}
+.colist .grp{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px;background:var(--surface-2)}
+@media (max-width:820px){.colist .grp{display:none}}
+.colist button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.colist button:hover{background:var(--surface-2)}
+.colist button[aria-current="true"]{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand-2)}
+.colist .cc{font-weight:600}
+.colist .cn{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;border-radius:999px;padding:1px 8px;font-weight:600;white-space:nowrap;align-self:center}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.na{background:var(--na-bg);color:var(--na)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.panel-h{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel-h h2,.panel-h h3{font-family:var(--f-display);font-size:17px;margin:0;font-weight:600}
+.panel-h .meta,.meta{color:var(--muted);font-size:13px}
+.panel-b{padding:14px 18px}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;width:160px}
+.prog i{display:block;height:100%;background:var(--ok)}
+
+.job{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:start}
+.job:last-child{border-bottom:0}
+.job .no{font-family:var(--f-mono);font-size:13px;color:var(--muted);width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}
+.job.s-done .no{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.job.s-none .no{background:var(--na-bg);border-color:transparent;color:var(--na)}
+.job.overdue .no{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.job .nm{font-weight:500}
+.job .due{font-size:12px;color:var(--muted)}
+.job .due b{font-weight:500;color:var(--ink)}
+.job .who{font-size:12px;color:var(--muted);margin-top:2px}
+.ctl{display:grid;gap:6px;justify-items:end}
+@media (max-width:620px){.job{grid-template-columns:34px minmax(0,1fr)}.ctl{grid-column:2;justify-items:start}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:none;padding:6px 11px;cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover:not(:disabled){color:var(--ink)}
+.seg button[aria-pressed="true"].v-open{background:var(--bad-bg);color:var(--bad);font-weight:600}
+.seg button[aria-pressed="true"].v-done{background:var(--ok);color:#fff;font-weight:600}
+.seg button[aria-pressed="true"].v-none{background:var(--na);color:#fff;font-weight:600}
+.seg button:disabled{cursor:default}
+.ctl .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.ctl input[type=text]{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 8px;font-size:13px;width:220px;max-width:100%}
+.ctl input.dmy{width:110px;font-family:var(--f-mono)}
+.tag{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.tag.late{background:var(--warn-bg);color:var(--warn)} .tag.over{background:var(--bad-bg);color:var(--bad)} .tag.ontime{background:var(--ok-bg);color:var(--ok)} .tag.na{background:var(--na-bg);color:var(--na)} .tag.info{background:var(--sel);color:var(--accent)}
+
+.dash{display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:grid;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-width:0}
+.tile:hover{border-color:var(--muted)}
+.tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--sel)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.bad .v{color:var(--bad)} .tile.warn .v{color:var(--warn)} .tile.ok .v{color:var(--ok)}
+.delta{font-size:12px;font-weight:600;white-space:nowrap}
+.delta.good{color:var(--ok)} .delta.worse{color:var(--bad)} .delta.flat{color:var(--muted);font-weight:500}
+.cmpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.mchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 11px;font-size:13px;background:var(--surface-2)}
+.mchip.main{border-color:var(--brand-2);background:var(--brand-2);color:var(--brand-ink);padding-right:11px}
+.mchip button{border:0;background:none;cursor:pointer;width:22px;height:22px;border-radius:50%;color:inherit;opacity:.7}
+.mchip button:hover{opacity:1;background:rgba(127,127,127,.18)}
+.linkbtn{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--accent)}
+.preset{border:0;background:none;color:var(--accent);cursor:pointer;font-size:13px;padding:2px 4px}
+.cmpbar .sep{flex:1}
+.cmpbar select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px;font-size:13px}
+.charts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
+.chart{padding:12px 18px 8px;min-width:0}
+.chart + .chart{border-left:1px solid var(--line)}
+@media (max-width:900px){.chart + .chart{border-left:0;border-top:1px solid var(--line)}}
+.chart h3{font-size:13px;font-weight:600;margin:0 0 4px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.chart svg .gl{stroke:var(--grid);stroke-width:1}
+.chart svg .hit{fill:transparent;cursor:pointer}
+.chart svg .hit:hover,.chart svg .hit.main{fill:var(--sel)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.swl{width:14px;height:2px;display:inline-block;border-radius:1px}
+.ctable{overflow-x:auto;border-top:1px solid var(--line)}
+.ctable table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+.ctable th,.ctable td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ctable th:first-child,.ctable td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.ctable thead th{font-weight:500;color:var(--muted);font-size:12px}
+.ctable thead th.main{color:var(--ink);font-weight:600}
+.ctable td.main{background:var(--sel)}
+.ctable td .delta{display:block;font-size:11px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.people{padding:6px 18px 12px}
+.person{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:10px 6px;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;cursor:pointer;border-radius:6px}
+.person:hover{background:var(--surface-2)}
+.person[aria-pressed="true"]{background:var(--sel)}
+.person:last-child{border-bottom:0}
+.person .nm{font-weight:600}
+.bar{height:10px;border-radius:5px;background:var(--line);display:flex;overflow:hidden;gap:2px}
+.bar i{display:block;height:100%}
+.bar .b-done{background:var(--ok)} .bar .b-none{background:var(--na)}
+.person .num{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.cotable{max-height:420px;overflow:auto}
+.cotable table{border-collapse:collapse;width:100%;font-size:13px}
+.cotable th{position:sticky;top:0;background:var(--surface-2);font-size:12px;font-weight:500;color:var(--muted);text-align:right;padding:7px 10px;white-space:nowrap}
+.cotable th:first-child,.cotable td:first-child{text-align:left}
+.cotable td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cotable tr.click{cursor:pointer}
+.cotable tr.click:hover td{background:var(--surface-2)}
+.cotable tr[aria-selected="true"] td{background:var(--sel)}
+.mini{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ok)}
+.detail{max-height:440px;overflow:auto}
+.ditem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 18px 7px 34px;border-bottom:1px solid var(--line);align-items:baseline;cursor:pointer}
+.dgrp{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:9px 18px 7px;background:var(--surface-2);border-bottom:1px solid var(--line);position:sticky;top:0;cursor:pointer;z-index:1}
+.dgrp .dcnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.ditem:hover{background:var(--surface-2)}
+.ditem .c{font-weight:600;font-size:13px}
+.ditem .j{font-size:13px}
+.ditem .d{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.ditem .o{font-size:11px;color:var(--muted)}
+.allclear{padding:28px 18px;text-align:center;color:var(--ok);font-weight:500}
+.mx-wrap{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:0;font-size:12px;min-width:760px;width:100%}
+table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+table.mx thead th{font-weight:500;color:var(--muted);padding:8px 2px;vertical-align:bottom}
+table.mx thead th .jn{font-family:var(--f-mono);font-size:12px;color:var(--ink);display:block}
+table.mx th.co{position:sticky;left:0;background:var(--surface);text-align:left;padding:6px 12px 6px 18px;white-space:nowrap;z-index:1;font-weight:500}
+table.mx th.co .o{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
+table.mx td.pc{padding:0 12px;white-space:nowrap;font-family:var(--f-mono)}
+.cell{width:26px;height:24px;margin:5px auto;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:600;cursor:pointer;border:0;padding:0}
+.cell.c-done{background:var(--ok);color:#fff}
+.cell.c-late{background:var(--ok);color:#fff;box-shadow:inset 0 0 0 2px var(--warn)}
+.cell.c-none{background:var(--na-bg);color:var(--na)}
+.cell.c-open{background:var(--bad-bg);color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.cell.c-over{background:var(--bad);color:#fff}
+.cell.c-x{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);cursor:default}
+.cell.dim{opacity:.18}
+
+/* setup */
+.setup{display:grid;gap:16px}
+.stable{overflow-x:auto}
+.stable table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+.stable th{font-size:12px;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stable td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.stable tr.addrow td{background:var(--surface-2)}
+.fld,.stable input[type=text],.stable input[type=number],.stable input[type=password],.stable select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 7px;width:100%;min-width:0}
+.fld{width:auto}
+.stable input[type=number]{width:64px}
+.tog{width:30px;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:600;font-size:12px}
+.tog.p{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 13px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.sm{padding:3px 10px;font-size:12px}
+.btn.del{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.xbtn{border:0;background:none;color:var(--bad);cursor:pointer;width:28px;height:28px;border-radius:6px;font-size:16px}
+.xbtn:hover{background:var(--bad-bg)}
+.pchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;background:var(--surface-2)}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.savebar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 6px 20px rgba(8,30,32,.12)}
+.ver{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 10px;font-size:13px}
+.ver.cur{border-color:var(--accent);background:var(--sel)}
+.cbx{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px;white-space:nowrap}
+.gate{display:grid;place-items:center;padding-block:40px 60px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 28px 24px;width:100%;max-width:380px;box-shadow:0 12px 32px rgba(8,30,32,.10)}
+.gcard h2{font-family:var(--f-display);font-size:20px;margin:0 0 2px}
+.lform{display:grid;gap:6px}
+.lform label{font-size:13px;font-weight:500;margin-top:6px}
+.lform input{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 12px;font-size:15px}
+.lform .btn{margin-top:12px;padding:11px;font-size:15px}
+.lform .err{color:var(--bad);font-size:13px;margin-top:4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13px;z-index:40;max-width:calc(100% - 32px)}
+#tip{position:fixed;z-index:35;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:7px 10px;border-radius:8px;white-space:pre-line;max-width:260px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:no-preference){.job,.cell,.tile{transition:background-color .15s,opacity .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div>
+        <h1>ปิดงานประจำเดือน</h1>
+        <div class="sub">ฝ่ายบัญชี · ติดตามงานปิดงวดตาม KPI 2027</div>
+      </div>
+      <div class="hctl">
+        <div class="monthpick" role="group" aria-label="เลือกงวด">
+          <button id="mPrev" class="arr" type="button" aria-label="เดือนก่อน">‹</button>
+          <button id="mBtn" class="mbtn" type="button" aria-haspopup="dialog" aria-expanded="false"></button>
+          <button id="mNext" class="arr" type="button" aria-label="เดือนถัดไป">›</button>
+        </div>
+        <button id="themeBtn" class="iconbtn" type="button"></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a href="#tasks" data-v="tasks">บันทึกสถานะ</a>
+      <a href="#summary" data-v="summary">Dashboard สรุป</a>
+      <a href="#setup" data-v="setup" hidden>ตั้งค่า</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<div class="pop" id="pop" role="dialog" aria-label="เลือกเดือน" hidden>
+  <div class="pop-h"><button type="button" id="popPrev" aria-label="ปีก่อน">‹</button><b id="popY"></b><button type="button" id="popNext" aria-label="ปีถัดไป">›</button></div>
+  <div class="pop-g" id="popG"></div>
+  <div class="pop-f"><span id="popHint"></span><button type="button" id="popToday">งวดปัจจุบัน</button></div>
+</div>
+<div id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+const START = "2026-10";
+const TH_M = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const TH_MS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const SUPERS = ["hofacaa01","hofacaa02"];
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayISO = () => iso(new Date());
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shortDate = s => { if(!s) return ""; const [y,m,d] = s.split("-"); return d+"/"+m+"/"+y; };
+const parseDMY = s => { const m = String(s||"").trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3]; const dt = new Date(y, mo-1, d); if (dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null; return iso(dt); };
+const mLong = m => { const [y,mm] = m.split("-").map(Number); return TH_M[mm-1]+" "+y; };
+const mShort = m => { const [y,mm] = m.split("-"); return mm+"/"+y; };
+const clampM = m => m < START ? START : m;
+const curPeriod = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return clampM(d.getFullYear()+"-"+pad(d.getMonth()+1)); };
+const shiftMonth = (m, k) => { const [y,mm] = m.split("-").map(Number); const d = new Date(y, mm-1+k, 1); return d.getFullYear()+"-"+pad(d.getMonth()+1); };
+const daysBetween = (a,b) => Math.round((new Date(b) - new Date(a))/86400000);
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e) {} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch(e) {} };
+const lastN = (m, n) => Array.from({length:n}, (_,i) => shiftMonth(m, i-n+1)).filter(x => x >= START);
+const clone = o => JSON.parse(JSON.stringify(o));
+let savedCmp = null; try { savedCmp = JSON.parse(lsGet("mec.cmp")||"null"); } catch(e) {}
+
+const S = {
+  view: "tasks", month: clampM(lsGet("mec.month") || curPeriod()),
+  dept: lsGet("mec.dept") || "PS", dashDept: lsGet("mec.dashDept") || "all",
+  person: "all", company: null, companyDept: null, tCos: (() => { try { const v = JSON.parse(lsGet("mec.tCos")||"[]"); return Array.isArray(v) ? v : []; } catch(e) { return []; } })(), locks: {}, coKey: lsGet("mec.coKey"), tStatus: lsGet("mec.tStatus") || "all", fCompany: "all", focus: "open",
+  cmp: Array.isArray(savedCmp) ? savedCmp : null, base: lsGet("mec.base"), theme: lsGet("mec.theme") || "system",
+  db: null, user: null, myId: null, writable: false, admin: false,
+  depts: null, versions: [], legacy: null, vLoaded: false, dLoaded: false,
+  closesBy: {}, monthLoaded: false, slow: false, offline: false, error: null,
+  pendingRender: false, loginUser: lsGet("mec.login"), accounts: null, loginErr: "",
+  setDept: null, setFrom: null, draft: null, draftKey: ""
+};
+if (!S.cmp) S.cmp = lastN(S.month, 6);
+S.cmp = S.cmp.filter(m => typeof m==="string" && m >= START);
+
+/* ---------- theme ---------- */
+const THEMES = {system:{ic:"◐",t:"ตามระบบ"}, light:{ic:"☀",t:"โหมดสว่าง"}, dark:{ic:"☾",t:"โหมดมืด"}};
+function applyTheme(){
+  const r = document.documentElement;
+  if (S.theme==="system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
+  const b = document.getElementById("themeBtn"); const th = THEMES[S.theme];
+  b.innerHTML = `<span class="ic" aria-hidden="true">${th.ic}</span><span>${th.t}</span>`;
+  b.setAttribute("aria-label", "ธีม: "+th.t+" (กดเพื่อเปลี่ยน)");
+}
+document.getElementById("themeBtn").onclick = () => { S.theme = {system:"light", light:"dark", dark:"system"}[S.theme]; lsSet("mec.theme", S.theme); applyTheme(); };
+applyTheme();
+
+/* ---------- departments & config versions ---------- */
+const deptList = () => (S.depts && S.depts.length) ? S.depts : [{code:"PS", name:"บัญชี PS"}];
+const deptName = c => (deptList().find(d => d.code===c)||{name:c}).name;
+const byCode = (a,b) => String(a.code).localeCompare(String(b.code), undefined, {numeric:true});
+const sortedCfg = new WeakMap();
+function cfgFor(dept, month){
+  let best = null;
+  for (const v of S.versions) if (v.dept===dept && v.from <= month && (!best || v.from > best.from)) best = v;
+  if (!best && dept==="PS" && S.legacy && !S.versions.some(v => v.dept==="PS")) best = S.legacy;
+  if (!best) return null;
+  let s = sortedCfg.get(best);
+  if (!s){ s = Object.assign({dept, from:START}, best, {companies: [...(best.companies||[])].sort(byCode)}); sortedCfg.set(best, s); }
+  return s;
+}
+const versionsOf = dept => S.versions.filter(v => v.dept===dept).sort((a,b) => a.from.localeCompare(b.from));
+
+/* ---------- auth ---------- */
+const acct = () => (S.loginUser && S.accounts && S.accounts.users) ? S.accounts.users[S.loginUser] || null : null;
+const loggedIn = () => !!(S.writable && acct());
+const roleOf = (u, a) => (a && a.role) || (SUPERS.includes(u) ? "admin" : "user");
+const isSuper = () => loggedIn() && roleOf(S.loginUser, acct())==="admin";
+const isLocked = (dept, month) => !!((S.locks||{})[month]||{})[dept];
+const canRecord = dept => loggedIn() && (isSuper() || (roleOf(S.loginUser, acct())==="user" && ((acct().depts)||[]).includes(dept)));
+const ROLE_T = {admin:"ผู้ดูแลระบบ (ทุกฝ่าย)", user:"ผู้บันทึก", viewer:"ผู้ดูอย่างเดียว"};
+function loginScreen(){
+  let body;
+  if (S.offline) body = `<p class="meta">ยังไม่ได้เชื่อมต่อฐานข้อมูล · ผู้ดูแลระบบต้องใส่ Supabase URL และ anon key ในไฟล์ <b>config.js</b></p>`;
+  else if (!sb) body = `<p class="meta">กำลังโหลด…</p>`;
+  else body = `<form id="loginForm" class="lform">
+      <label for="lu">ชื่อผู้ใช้</label><input id="lu" name="u" type="text" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" required>
+      <label for="lp">รหัสผ่าน</label><input id="lp" name="p" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
+      ${S.loginErr?`<div class="err">${esc(S.loginErr)}</div>`:""}
+      <button class="btn primary" type="submit">เข้าสู่ระบบ</button></form>
+      <p class="meta" style="font-size:12px;margin:12px 0 0">ใช้ชื่อผู้ใช้และรหัสผ่านที่ผู้ดูแลระบบกำหนดให้</p>`;
+  return `<div class="gate"><div class="gcard"><h2>เข้าสู่ระบบ</h2><div class="meta" style="margin-bottom:16px">ระบบติดตามงานปิดประจำเดือน · ฝ่ายบัญชี</div>${body}</div></div>`;
+}
+async function sha256hex(s){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
+function randHex(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2,"0")).join(""); }
+function authBar(){
+  if (!S.db) return "";
+  if (loggedIn()) { const a = acct(); const r = roleOf(S.loginUser, a);
+    return `<div class="notice auth"><span>เข้าสู่ระบบเป็น <b class="mono">${esc(S.loginUser)}</b> · ${r==="user" ? "ผู้บันทึก ฝ่าย "+esc((a.depts||[]).join(", ")||"–") : ROLE_T[r]||r}</span><button class="btn" data-act="logout">ออกจากระบบ</button></div>`; }
+  if (!S.writable) return `<div class="notice">โหมดดูอย่างเดียว · การบันทึกสถานะทำได้เฉพาะผู้ใช้ที่ได้รับสิทธิ์</div>`;
+  if (!S.accounts) return `<div class="notice">กำลังโหลดบัญชีผู้ใช้…</div>`;
+  return `<form class="notice auth" id="loginForm"><span>เข้าสู่ระบบเพื่อบันทึกสถานะ</span>
+    <label class="sr" for="lu">ชื่อผู้ใช้</label><input id="lu" name="u" type="text" placeholder="ชื่อผู้ใช้" autocomplete="username" required>
+    <label class="sr" for="lp">รหัสผ่าน</label><input id="lp" name="p" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">เข้าสู่ระบบ</button>${S.loginErr?`<span class="err">${esc(S.loginErr)}</span>`:""}</form>`;
+}
+
+/* ---------- due rules & stats ---------- */
+const isWE = d => d.getDay()===0 || d.getDay()===6;
+function dueISO(job, month){
+  const r = job.due || {type:"none"}; const [y,m] = month.split("-").map(Number);
+  let d = null;
+  if (r.type==="eom"){ d = new Date(y, m, 0); while(isWE(d)) d.setDate(d.getDate()-1); }
+  else if (r.type==="firstWD"){ d = new Date(y, m, 1); while(isWE(d)) d.setDate(d.getDate()+1); }
+  else if (r.type==="day" && r.day){ d = new Date(y, m, Number(r.day)); }
+  return d ? iso(d) : null;
+}
+const recOf = (dept, month, code, no) => ((((S.closesBy[dept]||{})[month]||{})[code]||{}).items||{})[no] || null;
+function itemState(dept, cfg, code, job, month){
+  if (((cfg.matrix||{})[code]||{})[job.no] !== "P") return {applicable:false};
+  const rec = recOf(dept, month, code, job.no);
+  const s = rec && rec.s ? rec.s : "open";
+  const due = dueISO(job, month);
+  return {applicable:true, s, rec, due, late: !!(s==="done" && due && rec.d && rec.d > due), overdue: !!(s==="open" && due && todayISO() > due)};
+}
+function eachItem(month, depts, opts, fn){
+  for (const dc of depts){ const cfg = cfgFor(dc, month); if (!cfg) continue;
+    for (const c of cfg.companies){
+      if (opts.person && opts.person!=="all" && c.owner!==opts.person) continue;
+      if (opts.company && opts.company!=="all" && c.code!==opts.company) continue;
+      for (const j of cfg.jobs){ const x = itemState(dc, cfg, c.code, j, month); if (x.applicable) fn(x, dc, c, j, cfg); } } }
+}
+function metrics(month, depts, opts){
+  const m = {req:0, done:0, none:0, open:0, late:0, over:0, dueDone:0, deltaSum:0};
+  eachItem(month, depts, opts||{}, x => { m.req++; m[x.s]++; if (x.late) m.late++; if (x.overdue) m.over++;
+    if (x.s==="done" && x.due && x.rec && x.rec.d){ m.dueDone++; m.deltaSum += daysBetween(x.due, x.rec.d); } });
+  m.closed = m.done + m.none;
+  m.closedPct = m.req ? m.closed/m.req*100 : null;
+  m.onTimePct = m.dueDone ? (m.dueDone-m.late)/m.dueDone*100 : null;
+  m.avgDelta = m.dueDone ? m.deltaSum/m.dueDone : null;
+  return m;
+}
+
+/* ---------- render ---------- */
+const main = document.getElementById("main");
+function render(){
+  document.getElementById("mBtn").innerHTML = esc(mLong(S.month))+`<span class="car" aria-hidden="true">▾</span><small>งวดที่ปิด ${esc(mShort(S.month))}</small>`;
+  document.getElementById("mPrev").disabled = S.month <= START;
+  const setTab = document.querySelector('#tabs a[data-v="setup"]'); setTab.hidden = !isSuper();
+  document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v===S.view ? "page" : "false"));
+  const ae = document.activeElement;
+  if (ae && main.contains(ae) && (ae.tagName==="INPUT" || ae.tagName==="SELECT")){ S.pendingRender = true; return; }
+  S.pendingRender = false;
+  const gated = !loggedIn();
+  document.getElementById("tabs").hidden = gated;
+  document.querySelector(".hctl .monthpick").hidden = gated;
+  if (gated){ main.innerHTML = loginScreen(); return; }
+  let h = "";
+  if (S.offline) h += `<div class="notice warn">หน้านี้ยังเชื่อมต่อฐานข้อมูลไม่ได้ ตรวจการตั้งค่าใน config.js</div>`;
+  else if (S.error) h += `<div class="notice warn">${esc(S.error)}</div>`;
+  else if (S.slow && !(S.vLoaded && S.monthLoaded)) h += `<div class="notice">กำลังโหลดข้อมูล… ถ้ารอนานเกินไป อาจยังเชื่อมต่อไม่ได้ ลองตรวจอินเทอร์เน็ต</div>`;
+  if (!S.vLoaded && !S.offline){ main.innerHTML = h + `<div class="empty"><h2>กำลังโหลดรายการงาน</h2>ฝ่าย บริษัท งานประจำเดือน และผู้รับผิดชอบจะแสดงที่นี่</div>`; return; }
+  if (S.view==="setup"){
+    h += authBar();
+    h += isSuper() ? renderSetup() : `<div class="empty"><h2>หน้าตั้งค่าสำหรับผู้ดูแลระบบ</h2>เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบเพื่อจัดการ KPI บริษัท ผู้รับผิดชอบ ฝ่าย และผู้ใช้</div>`;
+  } else if (S.view==="summary") h += authBar() + renderDash();
+  else h += authBar() + renderTasks();
+  main.innerHTML = h;
+}
+const deptChips = (act, cur, withAll) => `<span class="lab">ฝ่าย</span>` + (withAll ? `<button class="chip" data-act="${act}" data-d="all" aria-pressed="${cur==="all"}">ภาพรวมทุกฝ่าย</button>` : "") +
+  deptList().map(d => `<button class="chip" data-act="${act}" data-d="${esc(d.code)}" aria-pressed="${cur===d.code}" title="${esc(d.name)}">${esc(d.code)}</button>`).join("");
+const personChipsFor = cfg => `<span class="gap"></span><span class="lab">ผู้รับผิดชอบ</span>` + ["all", ...cfg.people].map(p =>
+  `<button class="chip" data-act="person" data-p="${esc(p)}" aria-pressed="${S.person===p}">${p==="all"?"ทั้งหมด":esc(p)}</button>`).join("");
+function statPill(st){
+  if (st.req===0) return `<span class="pill na">ไม่มีงาน</span>`;
+  if (st.open===0) return `<span class="pill ok">ครบ ${st.req}/${st.req}</span>`;
+  return `<span class="pill ${st.over? "bad":"warn"}">ค้าง ${st.open}</span>`;
+}
+function fmtStamp(s){ try { const d = new Date(s); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); } catch(e){ return ""; } }
+
+/* ---------- tasks ---------- */
+const TSTAT = [
+  {k:"all", t:"ทั้งหมด", f:() => true}, {k:"open", t:"ยังไม่ปิด", f:x => x.s==="open"}, {k:"over", t:"เลยกำหนด", f:x => x.overdue},
+  {k:"done", t:"ปิดแล้ว", f:x => x.s==="done"}, {k:"late", t:"ปิดช้า", f:x => x.late}, {k:"none", t:"O ไม่มีรายการ", f:x => x.s==="none"}
+];
+function renderTasks(){
+  if (S.dept!=="all" && !deptList().some(d => d.code===S.dept)) S.dept = deptList()[0].code;
+  const depts = S.dept==="all" ? deptList().map(d => d.code) : [S.dept];
+  const stat = TSTAT.find(s => s.k===S.tStatus) || TSTAT[0];
+  // companies in scope (each with its department's config for this period)
+  const all = [];
+  for (const dc of depts){ const cfg = cfgFor(dc, S.month); if (!cfg) continue; for (const c of cfg.companies) all.push({dc, cfg, c}); }
+  const people = [...new Set(all.flatMap(r => r.cfg.people))];
+  if (S.person!=="all" && !people.includes(S.person)) S.person = "all";
+  const coOpts = new Map();
+  for (const r of all) if (S.person==="all" || r.c.owner===S.person) if (!coOpts.has(r.c.code)) coOpts.set(r.c.code, r.c.short);
+  S.tCos = (S.tCos||[]).filter(c => coOpts.has(c));
+  const multi = S.tCos.length > 0;
+  let h = `<div class="chips">${deptChips("dept", S.dept, true)}<span class="gap"></span><span class="lab">ผู้รับผิดชอบ</span>` +
+    ["all", ...people].map(p => `<button class="chip" data-act="person" data-p="${esc(p)}" aria-pressed="${S.person===p}">${p==="all"?"ทั้งหมด":esc(p)}</button>`).join("") + `</div>`;
+  h += `<div class="chips" role="group" aria-label="เลือกบริษัท (เลือกได้หลายบริษัท)"><span class="lab">บริษัท</span><button class="chip" data-act="tco-all" aria-pressed="${!multi}">ทุกบริษัท</button>` +
+    [...coOpts].sort((a,b) => a[0].localeCompare(b[0])).map(([code, short]) => `<button class="chip" data-act="tco" data-c="${esc(code)}" aria-pressed="${S.tCos.includes(code)}"><span class="mono">${esc(code)}</span> ${esc(short)}</button>`).join("") +
+    (multi ? `<span class="meta" style="margin-left:6px">เลือก ${S.tCos.length} บริษัท</span>` : "") + `</div>`;
+  const locked = depts.filter(dc => isLocked(dc, S.month));
+  if (locked.length) h += `<div class="notice warn">🔒 งวด ${esc(mShort(S.month))} ถูกล็อกแล้ว${depts.length>1 ? " สำหรับฝ่าย "+esc(locked.join(", ")) : ""} · ดูได้อย่างเดียว แก้ไขหรือบันทึกไม่ได้ (ผู้ดูแลระบบเปิดล็อกได้ที่หน้าตั้งค่า)</div>`;
+  // status counts across the scope
+  const cnt = {}; for (const s of TSTAT) cnt[s.k] = 0;
+  const rows = [];
+  for (const r of all){
+    if (S.person!=="all" && r.c.owner!==S.person) continue;
+    if (multi && !S.tCos.includes(r.c.code)) continue;
+    let m = 0;
+    for (const j of r.cfg.jobs){ const x = itemState(r.dc, r.cfg, r.c.code, j, S.month); if (!x.applicable) continue;
+      for (const s of TSTAT) if (s.f(x)) cnt[s.k]++;
+      if (stat.f(x)) m++; }
+    if (stat.k==="all" || m) rows.push(Object.assign({match:m}, r));
+  }
+  h += `<div class="chips"><span class="lab">สถานะ</span>` + TSTAT.map(s => `<button class="chip" data-act="tstat" data-s="${s.k}" aria-pressed="${stat.k===s.k}">${s.t} <span class="mono" style="opacity:.75">${cnt[s.k]}</span></button>`).join("") + `</div>`;
+  if (!all.length) return h + `<div class="empty"><h2>ยังไม่มีรายการงาน${S.dept==="all"?"":" ของฝ่าย "+esc(S.dept)} ในงวด ${esc(mShort(S.month))}</h2>ผู้ดูแลระบบเพิ่มบริษัทและ KPI ได้ที่หน้าตั้งค่า</div>`;
+  if (!rows.length) return h + `<div class="empty"><h2>ไม่มีงานสถานะ "${esc(stat.t)}"</h2>ลองเลือกสถานะ บริษัท หรือผู้รับผิดชอบอื่น</div>`;
+
+  // selected companies: one panel per company (per department), stacked
+  if (multi){
+    rows.sort((a,b) => byCode(a.c, b.c) || depts.indexOf(a.dc) - depts.indexOf(b.dc));
+    return h + `<div style="display:grid;gap:16px">${rows.map(r => companyPanel(r, stat)).join("")}</div>`;
+  }
+
+  // all companies: list on the left, one company on the right
+  const key = r => r.dc+"|"+r.c.code;
+  const sel = rows.find(r => key(r)===S.coKey) || rows[0];
+  S.coKey = key(sel);
+  let list = "";
+  for (const dc of depts){
+    const dr = rows.filter(r => r.dc===dc).sort((a,b) => byCode(a.c, b.c)); if (!dr.length) continue;
+    list += `<div class="grp">ฝ่าย ${esc(dc)}</div>`;
+    for (const r of dr){ const st = metrics(S.month, [r.dc], {company:r.c.code});
+      const pill = stat.k==="all" ? statPill(st) : `<span class="pill ${stat.k==="done"?"ok":stat.k==="none"?"na":stat.k==="late"?"warn":"bad"}">${esc(stat.t)} ${r.match}</span>`;
+      list += `<button data-act="co" data-k="${esc(key(r))}" aria-current="${key(r)===S.coKey}"><span class="cc mono">${esc(r.c.code)} ${esc(r.c.short)}</span>${pill}<span class="cn">${esc(r.c.name)}${r.c.owner?" · "+esc(r.c.owner):""}</span></button>`; }
+  }
+  return h + `<div class="tasks"><div class="colist">${list}</div>${companyPanel(sel, stat)}</div>`;
+}
+function companyPanel(sel, stat){
+  const dept = sel.dc, cfg = sel.cfg, co = sel.c;
+  const st = metrics(S.month, [dept], {company:co.code});
+  const pct = st.req ? Math.round(st.closedPct) : 100;
+  const lockedHere = isLocked(dept, S.month);
+  const dis = canRecord(dept) && !lockedHere ? "" : "disabled";
+  let jobs = "";
+  for (const j of cfg.jobs){
+    const x = itemState(dept, cfg, co.code, j, S.month); if(!x.applicable || !stat.f(x)) continue;
+    const r = x.rec || {};
+    let tag = "";
+    if (x.s==="done" && x.due) tag = x.late ? `<span class="tag late">เสร็จช้ากว่ากำหนด</span>` : `<span class="tag ontime">ทันกำหนด</span>`;
+    if (x.overdue) tag = `<span class="tag over">เลยกำหนด</span>`;
+    const dueTxt = `กำหนด: ${esc(j.dueText)}${x.due ? ` · <b class="mono">${shortDate(x.due)}</b>` : ""}`;
+    const who = r.by && r.at ? `<div class="who">บันทึกโดย <b class="mono">${esc(String(r.by).startsWith("u_")?"ผู้ใช้":r.by)}</b> · ${esc(fmtStamp(r.at))}</div>` : "";
+    const k = dept+"-"+co.code+"-"+j.no, dc = `data-d="${esc(dept)}" data-c="${esc(co.code)}" data-n="${j.no}"`;
+    jobs += `<div class="job s-${x.s} ${x.overdue?"overdue":""}">
+      <div class="no">${j.no}</div>
+      <div><div class="nm">${esc(j.name)}</div><div class="due">${dueTxt}</div>${who}</div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="สถานะงานข้อ ${j.no} บริษัท ${esc(co.code)}">
+          <button class="v-open" data-act="set" ${dc} data-s="open" aria-pressed="${x.s==="open"}" ${dis}>ยังไม่ปิด</button>
+          <button class="v-done" data-act="set" ${dc} data-s="done" aria-pressed="${x.s==="done"}" ${dis}>ปิดแล้ว</button>
+          <button class="v-none" data-act="set" ${dc} data-s="none" aria-pressed="${x.s==="none"}" ${dis} title="O = เดือนนี้ไม่มีรายการ">O ไม่มีรายการ</button>
+        </div>
+        ${x.s==="done" ? `<div class="row"><label for="d-${k}">วันที่แล้วเสร็จ</label><input type="text" class="dmy" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" id="d-${k}" data-act="date" ${dc} value="${esc(shortDate(r.d))}" ${dis}>${tag}</div>` : (tag?`<div class="row">${tag}</div>`:"")}
+        <div class="row"><input type="text" id="n-${k}" data-act="note" ${dc} value="${esc(r.n||"")}" placeholder="หมายเหตุ (ถ้ามี)" aria-label="หมายเหตุงานข้อ ${j.no} บริษัท ${esc(co.code)}" ${dis}></div>
+      </div></div>`;
+  }
+  return `<section class="panel"><div class="panel-h"><div><h2>${esc(co.code)} ${esc(co.short)}</h2><div class="meta">${lockedHere?`<span class="tag late">🔒 ล็อกแล้ว</span> `:""}${esc(co.name)} · ฝ่าย ${esc(dept)} · ผู้รับผิดชอบ ${esc(co.owner||"–")}${stat.k==="all"?"":` · แสดงเฉพาะ "${esc(stat.t)}"`}</div></div>
+    <div class="meta" style="display:grid;gap:4px;justify-items:end"><span class="mono">ปิดแล้ว ${st.closed}/${st.req} (${pct}%)</span><div class="prog"><i style="width:${pct}%"></i></div></div></div>
+    ${jobs || `<div class="allclear">บริษัทนี้ไม่มีงานที่ต้องปิด</div>`}</section>`;
+}
+
+/* ---------- dashboard ---------- */
+const KPIS = [
+  {k:"closedPct", label:"ปิดแล้ว", f:"closed", up:true, pct:true, sub:m => `${m.closed}/${m.req} รายการ`},
+  {k:"open", label:"ยังไม่ปิด", f:"open", up:false, sub:m => `จาก ${m.req} รายการ`},
+  {k:"over", label:"ค้างเลยกำหนด", f:"over", up:false, sub:() => `ยังไม่ปิดและเลยวันกำหนด`},
+  {k:"onTimePct", label:"ปิดทันกำหนด", f:"ontime", up:true, pct:true, sub:m => m.dueDone ? `${m.dueDone-m.late}/${m.dueDone} งานที่มีวันกำหนด` : "ยังไม่มีงานที่มีวันกำหนดปิด"},
+  {k:"late", label:"ปิดช้ากว่ากำหนด", f:"late", up:false, sub:() => `ปิดแล้วแต่เลยวันกำหนด`},
+  {k:"avgDelta", label:"เฉลี่ยวันปิด เทียบกำหนด", f:"done", up:false, days:true, sub:m => m.avgDelta==null ? "ยังไม่มีข้อมูล" : (m.avgDelta<=0 ? "ติดลบ = ปิดก่อนกำหนด" : "บวก = ปิดหลังกำหนด")}
+];
+const FOCUS = { closed: x => x.s!=="open", open: x => x.s==="open", over: x => x.overdue, ontime: x => x.s==="done" && x.due && !x.late, late: x => x.late, done: x => x.s==="done" };
+const FOCUS_T = {closed:"ปิดแล้ว", open:"ยังไม่ปิด", over:"ค้างเลยกำหนด", ontime:"ปิดทันกำหนด", late:"ปิดช้ากว่ากำหนด", done:"ปิดแล้ว (มีวันที่)"};
+function fmtVal(def, v){ if (v==null) return "–"; if (def.pct) return Math.round(v)+"%"; if (def.days) return (v>0?"+":"")+v.toFixed(1)+" วัน"; return String(v); }
+function deltaHTML(def, cur, base, baseLabel){
+  if (cur==null || base==null) return `<span class="delta flat">ไม่มีข้อมูลเทียบ</span>`;
+  const d = cur - base; const unit = def.pct ? "%" : def.days ? " วัน" : "";
+  const val = def.pct || def.days ? Math.abs(d).toFixed(1) : Math.abs(d);
+  if (Math.abs(d) < 0.05) return `<span class="delta flat">เท่าเดิม${baseLabel?" vs "+esc(baseLabel):""}</span>`;
+  const better = def.up ? d > 0 : d < 0;
+  return `<span class="delta ${better?"good":"worse"}">${d>0?"▲":"▼"} ${val}${unit}${baseLabel?` <span style="font-weight:400;color:var(--muted)">vs ${esc(baseLabel)}</span>`:""}</span>`;
+}
+const dashMonths = () => [...new Set([S.month, ...S.cmp])].filter(m => m >= START).sort().slice(-13);
+function baseMonth(){
+  const ms = dashMonths().filter(m => m!==S.month);
+  if (S.base && ms.includes(S.base)) return S.base;
+  const earlier = ms.filter(m => m < S.month);
+  return earlier.length ? earlier[earlier.length-1] : (ms[0] || null);
+}
+function renderDash(){
+  if (S.dashDept!=="all" && !deptList().some(d => d.code===S.dashDept)) S.dashDept = "all";
+  const single = S.dashDept!=="all";
+  const depts = single ? [S.dashDept] : deptList().map(d => d.code);
+  const mainCfg = single ? cfgFor(S.dashDept, S.month) : null;
+  if (single && mainCfg && S.fCompany!=="all" && !mainCfg.companies.some(c => c.code===S.fCompany)) S.fCompany = "all";
+  const opts = single ? {company:S.fCompany} : {};
+  const months = dashMonths(), base = baseMonth();
+  const M = {}; for (const m of months) M[m] = metrics(m, depts, opts);
+  const cur = M[S.month], bm = base ? M[base] : null;
+
+  let h = `<div class="chips">${deptChips("dashDept", S.dashDept, true)}`;
+  if (single && mainCfg){
+    h += `<span class="gap"></span><label class="lab" for="fco">บริษัท</label><select id="fco" data-act="fco"><option value="all">ทุกบริษัท</option>` +
+      mainCfg.companies.map(c => `<option value="${esc(c.code)}" ${S.fCompany===c.code?"selected":""}>${esc(c.code+" "+c.short)}</option>`).join("") + `</select>`;
+  }
+  h += `</div><div class="dash">`;
+  h += `<div class="meta">${single ? `ฝ่าย ${esc(S.dashDept)} · ${esc(deptName(S.dashDept))}` : `ภาพรวมทุกฝ่าย (${depts.length} ฝ่าย)`} · งวด ${esc(mShort(S.month))}</div>`;
+
+  h += `<div class="tiles" role="group" aria-label="ตัวชี้วัด งวด ${esc(mShort(S.month))} (กดเพื่อกรองรายการด้านล่าง)">` + KPIS.map(d => {
+    const v = cur[d.k];
+    const cls = d.k==="closedPct"||d.k==="onTimePct" ? "ok" : d.k==="open" ? (v?"bad":"ok") : d.k==="over" ? (v?"bad":"") : d.k==="late" ? (v?"warn":"") : "";
+    return `<button class="tile ${cls}" data-act="focus" data-f="${d.f}" aria-pressed="${S.focus===d.f}"><span class="k">${d.label}</span><span class="v">${fmtVal(d, v)}</span>${deltaHTML(d, v, bm ? bm[d.k] : null, base ? mShort(base) : "")}<span class="s">${d.sub(cur)}</span></button>`;
+  }).join("") + `</div>`;
+
+  const baseOpts = months.filter(m => m!==S.month).map(m => `<option value="${m}" ${m===base?"selected":""}>${esc(mShort(m))}</option>`).join("");
+  const n = months.length, lab = m => n>7 ? m.slice(5)+"/"+m.slice(2,4) : mShort(m);
+  h += `<section class="panel"><div class="panel-h"><h2>เปรียบเทียบ Performance รายเดือน</h2><span class="meta">กดที่เดือนในกราฟเพื่อเปลี่ยนงวดหลัก</span></div>
+    <div class="cmpbar"><span class="meta">เดือนที่เทียบ</span>` +
+    months.map(m => `<span class="mchip ${m===S.month?"main":""}">${esc(mShort(m))}${m===S.month?"":`<button data-act="cmp-del" data-m="${m}" aria-label="เอา ${esc(mShort(m))} ออก">×</button>`}</span>`).join("") +
+    `<button class="linkbtn" data-act="cmp-add">+ เพิ่มเดือน</button>
+    <button class="preset" data-act="cmp-preset" data-p="6">6 เดือนล่าสุด</button><button class="preset" data-act="cmp-preset" data-p="12">12 เดือนล่าสุด</button><button class="preset" data-act="cmp-preset" data-p="yoy">เทียบเดือนเดียวกันปีก่อน</button>
+    <span class="sep"></span>${baseOpts?`<label class="meta" for="baseSel">ฐานเปรียบเทียบ</label><select id="baseSel" data-act="base">${baseOpts}</select>`:""}</div>
+    <div class="charts"><div class="chart"><h3>% ปิดแล้ว และ % ปิดทันกำหนด</h3>
+      <div class="legend"><span><i class="swl" style="background:var(--s1)"></i>ปิดแล้ว</span><span><i class="swl" style="background:var(--s2)"></i>ปิดทันกำหนด</span></div>${lineChart(months, M, lab)}</div>
+    <div class="chart"><h3>จำนวนงานค้าง และปิดช้า</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--st-crit)"></i>ยังไม่ปิด</span><span><i class="sw" style="background:var(--st-warn)"></i>ปิดช้ากว่ากำหนด</span></div>${barChart(months, M, lab)}</div></div>
+    <div class="ctable"><table><thead><tr><th>ตัวชี้วัด</th>${months.map(m => `<th class="${m===S.month?"main":""}">${esc(mShort(m))}</th>`).join("")}</tr></thead><tbody>` +
+    [{k:"req",label:"งานที่ต้องปิด",up:true}, ...KPIS].map(d => `<tr><td>${d.label}</td>${months.map((m,i) => {
+      const v = M[m][d.k]; const pv = i ? M[months[i-1]][d.k] : null;
+      return `<td class="mono ${m===S.month?"main":""}">${fmtVal(d, v)}${i && d.k!=="req" && v!=null && pv!=null ? deltaHTML(d, v, pv, "") : ""}</td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table></div></section>`;
+
+  // breakdown: departments (overview) or people (single)
+  let left = "";
+  if (!single){
+    left = `<section class="panel"><div class="panel-h"><h2>รายฝ่าย</h2><span class="meta">กดเพื่อดูเฉพาะฝ่าย · Δ เทียบ ${base?esc(mShort(base)):"–"}</span></div><div class="people">` +
+      depts.map(dc => { const st = metrics(S.month, [dc], {}), sb = base ? metrics(base, [dc], {}) : null;
+        const w1 = st.req ? st.done/st.req*100 : 0, w2 = st.req ? st.none/st.req*100 : 0;
+        return `<button class="person" data-act="dashDept" data-d="${esc(dc)}" data-tip="${esc(`${dc} · ${deptName(dc)}\nปิดแล้ว ${st.done} · O ${st.none} · ค้าง ${st.open}\nเลยกำหนด ${st.over} · ปิดช้า ${st.late}`)}"><span class="nm">${esc(dc)}</span>
+          <span class="bar"><i class="b-done" style="width:${w1}%"></i><i class="b-none" style="width:${w2}%"></i></span>
+          <span class="num"><b class="mono">${st.req?Math.round(st.closedPct)+"%":"–"}</b> ${deltaHTML(KPIS[0], st.closedPct, sb?sb.closedPct:null, "")}</span></button>`; }).join("") + `</div></section>`;
+  }
+  const rows = [];
+  for (const dc of depts){ const cfg = cfgFor(dc, S.month); if (!cfg) continue;
+    for (const c of cfg.companies){
+      const st = metrics(S.month, [dc], {company:c.code}); if (!st.req) continue;
+      rows.push({dc, c, st, sb: base ? metrics(base, [dc], {company:c.code}) : null}); } }
+  rows.sort((a,b) => byCode(a.c, b.c) || depts.indexOf(a.dc) - depts.indexOf(b.dc));
+  const cot = rows.map(r => `<tr class="${single?"click":""}" ${single?`data-act="fco-row" data-c="${esc(r.c.code)}" tabindex="0"`:""} aria-selected="${single && S.fCompany===r.c.code}">
+    <td>${single?"":`<span class="tag info">${esc(r.dc)}</span> `}<b class="mono">${esc(r.c.code)}</b> ${esc(r.c.short)}</td>
+    <td><span class="mini"><i style="width:${r.st.closedPct}%"></i></span><span class="mono">${Math.round(r.st.closedPct)}%</span></td>
+    <td>${deltaHTML(KPIS[0], r.st.closedPct, r.sb?r.sb.closedPct:null, "")}</td>
+    <td class="mono">${r.st.open || "–"}</td><td class="mono" style="color:${r.st.over?"var(--bad)":"inherit"}">${r.st.over || "–"}</td></tr>`).join("");
+  const coPanel = `<section class="panel"><div class="panel-h"><h2>รายบริษัท</h2><span class="meta">เรียงตามรหัสบริษัท · Δ เทียบ ${base?esc(mShort(base)):"–"}${single?" · กดเพื่อกรอง":""}</span></div>
+      <div class="cotable"><table><thead><tr><th>บริษัท</th><th>ปิดแล้ว</th><th>Δ</th><th>ค้าง</th><th>เลยกำหนด</th></tr></thead><tbody>${cot || `<tr><td colspan="5" class="meta">ไม่มีข้อมูลในงวดนี้</td></tr>`}</tbody></table></div></section>`;
+  h += left ? `<div class="grid2">${left}${coPanel}</div>` : coPanel;
+
+  const pred = FOCUS[S.focus] || FOCUS.open;
+  const items = [];
+  eachItem(S.month, depts, opts, (x, dc, c, j) => { if (pred(x)) items.push({x, dc, c, j}); });
+  items.sort((a,b) => byCode(a.c, b.c) || depts.indexOf(a.dc) - depts.indexOf(b.dc) || (+a.j.no) - (+b.j.no));
+  let det = "", lastKey = "";
+  for (const r of items){ const x = r.x; let d;
+    const gk = r.dc+"|"+r.c.code;
+    if (gk!==lastKey){ lastKey = gk; const n = items.filter(i => i.dc===r.dc && i.c.code===r.c.code).length;
+      det += `<div class="dgrp" data-act="goto" data-d="${esc(r.dc)}" data-c="${esc(r.c.code)}" role="button" tabindex="0"><b class="mono">${esc(r.c.code)}</b> ${esc(r.c.short)} <span class="meta">· ${esc(r.c.name)}${depts.length>1?" · ฝ่าย "+esc(r.dc):""}</span><span class="dcnt">${n} ข้อ</span></div>`; }
+    if (x.s==="open") d = x.overdue ? `<span class="tag over">เลย ${daysBetween(x.due, todayISO())} วัน</span>` : (x.due ? "กำหนด "+shortDate(x.due) : "ไม่มีวันกำหนด");
+    else if (x.s==="none") d = `<span class="tag na">O ไม่มีรายการ</span>`;
+    else d = `${shortDate(x.rec && x.rec.d)} ${x.due ? (x.late ? `<span class="tag late">ช้า ${daysBetween(x.due, x.rec.d)} วัน</span>` : `<span class="tag ontime">ทัน</span>`) : ""}`;
+    det += `<div class="ditem" data-act="goto" data-d="${esc(r.dc)}" data-c="${esc(r.c.code)}" role="button" tabindex="0"><span class="j"><b class="mono">${r.j.no}.</b> ${esc(r.j.name)}</span><span class="d">${d}</span></div>`; }
+  h += `<section class="panel"><div class="panel-h"><h2>รายการ: ${FOCUS_T[S.focus]||"ยังไม่ปิด"} · ${esc(mShort(S.month))}</h2><span class="meta">${items.length} รายการ · เลือกการ์ดด้านบนเพื่อเปลี่ยน · กดรายการเพื่อไปบันทึก</span></div>
+    <div class="detail">${det || `<div class="allclear">ไม่มีรายการในกลุ่มนี้</div>`}</div></section>`;
+
+  for (const dc of depts){ const cfg = cfgFor(dc, S.month); if (!cfg) continue;
+    const cos = cfg.companies.filter(c => !single || S.fCompany==="all" || c.code===S.fCompany);
+    let th = `<th class="co" style="z-index:2">บริษัท</th>` + cfg.jobs.map(j => `<th title="${esc(j.no+". "+j.name)}"><span class="jn">${j.no}</span></th>`).join("") + `<th>ปิด</th>`;
+    let tb = "";
+    for (const c of cos){ const st = metrics(S.month, [dc], {company:c.code});
+      tb += `<tr><th class="co"><span class="mono">${esc(c.code)} ${esc(c.short)}</span></th>`;
+      for (const j of cfg.jobs){ const x = itemState(dc, cfg, c.code, j, S.month);
+        if (!x.applicable){ tb += `<td><div class="cell c-x" aria-label="ไม่มีงานนี้"></div></td>`; continue; }
+        const k = x.s==="done" ? (x.late?"c-late":"c-done") : x.s==="none" ? "c-none" : (x.overdue?"c-over":"c-open");
+        const sym = x.s==="done" ? "✓" : x.s==="none" ? "O" : "";
+        const tip = `${c.code} ${c.short} · ข้อ ${j.no}\n${j.name}\n${x.s==="done"?"ปิดแล้ว "+shortDate(x.rec&&x.rec.d):x.s==="none"?"O ไม่มีรายการ":"ยังไม่ปิด"}${x.due?" · กำหนด "+shortDate(x.due):""}${x.late?"\nปิดช้ากว่ากำหนด":""}${x.overdue?"\nเลยกำหนด":""}`;
+        tb += `<td><button class="cell ${k} ${pred(x)?"":"dim"}" data-act="goto" data-d="${esc(dc)}" data-c="${esc(c.code)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${sym}</button></td>`; }
+      tb += `<td class="pc">${st.closed}/${st.req}</td></tr>`; }
+    h += `<section class="panel"><div class="panel-h"><h2>ตารางสถานะ ฝ่าย ${esc(dc)} · บริษัท × KPI</h2><div class="legend">
+      <span><i class="sw" style="background:var(--ok)"></i>ปิดแล้ว</span><span><i class="sw" style="background:var(--ok);box-shadow:inset 0 0 0 2px var(--warn)"></i>ปิดช้า</span>
+      <span><i class="sw" style="background:var(--na-bg);border:1px solid var(--line)"></i>O ไม่มีรายการ</span><span><i class="sw" style="background:var(--bad-bg);box-shadow:inset 0 0 0 1px var(--bad)"></i>ยังไม่ปิด</span>
+      <span><i class="sw" style="background:var(--bad)"></i>เลยกำหนด</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);border:1px solid var(--line)"></i>X ไม่มีงานนี้</span></div></div>
+      <div class="mx-wrap"><table class="mx"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>
+      <div class="legend" style="padding:10px 18px 14px">${cfg.jobs.map(j => `<span><b class="mono">${j.no}</b> ${esc(j.name)}</span>`).join("")}</div></section>`;
+  }
+  return h + `</div>`;
+}
+function lineChart(months, M, lab){
+  const W = 560, H = 210, L = 38, R = 14, T = 12, B = 26, iw = W-L-R, ih = H-T-B;
+  const n = months.length, step = n>1 ? iw/(n-1) : 0;
+  const X = i => n>1 ? L + i*step : L + iw/2, Y = v => T + ih - v/100*ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้น % ปิดแล้ว และ % ปิดทันกำหนด รายเดือน">`;
+  for (const g of [0,25,50,75,100]) s += `<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${L-6}" y="${Y(g)+4}" text-anchor="end">${g}%</text>`;
+  const band = n>1 ? step : iw;
+  months.forEach((m,i) => { const a = M[m];
+    const tip = `${mShort(m)}\nปิดแล้ว ${a.closedPct==null?"–":Math.round(a.closedPct)+"%"} (${a.closed}/${a.req})\nปิดทันกำหนด ${a.onTimePct==null?"–":Math.round(a.onTimePct)+"%"}`;
+    s += `<rect class="hit ${m===S.month?"main":""}" x="${Math.max(L-band/2, X(i)-band/2)}" y="${T}" width="${band}" height="${ih}" data-act="pickmonth" data-m="${m}" data-tip="${esc(tip)}"/>`;
+    s += `<text x="${X(i)}" y="${H-8}" text-anchor="middle" style="${m===S.month?"fill:var(--ink);font-weight:600":""}">${esc(lab(m))}</text>`; });
+  for (const [k, col] of [["closedPct","var(--s1)"],["onTimePct","var(--s2)"]]){
+    let d = "", pen = false;
+    months.forEach((m,i) => { const v = M[m][k]; if (v==null){ pen = false; return; } d += (pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; pen = true; });
+    if (d) s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+    months.forEach((m,i) => { const v = M[m][k]; if (v==null) return; s += `<circle cx="${X(i)}" cy="${Y(v)}" r="${m===S.month?5:4}" fill="${col}" stroke="var(--surface)" stroke-width="2" pointer-events="none"/>`; });
+  }
+  const last = M[S.month];
+  if (last && last.closedPct!=null){ const i = months.indexOf(S.month); s += `<text x="${X(i)}" y="${Y(last.closedPct)-10}" text-anchor="middle" style="fill:var(--ink);font-weight:600" pointer-events="none">${Math.round(last.closedPct)}%</text>`; }
+  return s + `</svg>`;
+}
+function barChart(months, M, lab){
+  const W = 420, H = 210, L = 30, R = 10, T = 12, B = 26, iw = W-L-R, ih = H-T-B;
+  const n = months.length, band = iw/n;
+  const max = Math.max(4, ...months.map(m => Math.max(M[m].open, M[m].late)));
+  const nice = Math.ceil(max/4)*4, Y = v => T + ih - v/nice*ih;
+  const bw = Math.min(16, Math.max(4, band/2 - 4));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่ง จำนวนงานค้าง และปิดช้า รายเดือน">`;
+  for (let g = 0; g <= 4; g++){ const v = nice/4*g; s += `<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`; }
+  months.forEach((m,i) => { const a = M[m], cx = L + band*i + band/2;
+    const tip = `${mShort(m)}\nยังไม่ปิด ${a.open} (เลยกำหนด ${a.over})\nปิดช้ากว่ากำหนด ${a.late}`;
+    s += `<rect class="hit ${m===S.month?"main":""}" x="${L+band*i}" y="${T}" width="${band}" height="${ih}" data-act="pickmonth" data-m="${m}" data-tip="${esc(tip)}"/>`;
+    const bar = (v, x, col) => v>0 ? `<path d="M${x} ${Y(0)} V${Y(v)+3} q0 -3 3 -3 h${bw-6} q3 0 3 3 V${Y(0)} Z" fill="${col}" pointer-events="none"/>` : "";
+    s += bar(a.open, cx - bw - 1, "var(--st-crit)") + bar(a.late, cx + 1, "var(--st-warn)");
+    s += `<text x="${cx}" y="${H-8}" text-anchor="middle" style="${m===S.month?"fill:var(--ink);font-weight:600":""}">${esc(lab(m))}</text>`; });
+  return s + `</svg>`;
+}
+
+/* ---------- setup (super users only) ---------- */
+const effOptions = () => { let m = curPeriod(); while (isLocked(S.setDept, m)) m = shiftMonth(m, 1); return Array.from({length:13}, (_,i) => shiftMonth(m, i)).filter(x => !isLocked(S.setDept, x)); };
+function ensureDraft(){
+  if (!deptList().some(d => d.code===S.setDept)) S.setDept = S.dept && deptList().some(d => d.code===S.dept) ? S.dept : deptList()[0].code;
+  { const opts = effOptions(); if (!S.setFrom || !opts.includes(S.setFrom)) S.setFrom = opts[0]; }
+  const src = cfgFor(S.setDept, S.setFrom);
+  const key = S.setDept+"|"+S.setFrom, srcSig = src ? src.from+"|"+(src.savedAt||"") : "";
+  const dirty = S.draft && JSON.stringify(S.draft)!==S.draftBase;
+  if (!S.draft || S.draftKey!==key || (!dirty && S.draftSig!==srcSig)){
+    S.draftSig = srcSig;
+    S.draft = src ? clone({people:src.people||[], companies:src.companies||[], jobs:src.jobs||[], matrix:src.matrix||{}}) : {people:[], companies:[], jobs:[], matrix:{}};
+    S.draftBase = JSON.stringify(S.draft); S.draftKey = key;
+  }
+}
+function renderSetup(){
+  ensureDraft();
+  const d = S.draft, dept = S.setDept, vers = versionsOf(dept);
+  const src = cfgFor(dept, S.setFrom);
+  const dirty = JSON.stringify(d)!==S.draftBase;
+  let h = `<div class="setup">`;
+
+  // departments
+  h += `<section class="panel"><div class="panel-h"><h3>ฝ่าย / แผนก</h3><span class="meta">ข้อมูลแต่ละฝ่ายแยกกัน Dashboard สรุปได้ทั้งภาพรวมและรายฝ่าย</span></div>
+    <div class="stable"><table><thead><tr><th style="width:110px">รหัสฝ่าย</th><th>ชื่อฝ่าย</th><th>ผู้รับผิดชอบ (งวด ${esc(mShort(S.setFrom))})</th><th style="width:150px"></th></tr></thead><tbody>` +
+    deptList().map((x,i) => { const c = cfgFor(x.code, S.setFrom); const ppl = c ? c.people||[] : [];
+      return `<tr><td class="mono"><b>${esc(x.code)}</b></td><td><input type="text" id="dn-${i}" data-act="dept-name" data-i="${i}" value="${esc(x.name)}"></td><td>${ppl.length ? esc(ppl.join(", ")) : `<span class="meta">ยังไม่มี</span>`}</td><td><button class="btn sm" data-act="setDept" data-d="${esc(x.code)}" ${x.code===dept?"disabled":""}>${x.code===dept?"กำลังแก้ไข":"แก้ไขฝ่ายนี้"}</button></td></tr>`; }).join("") +
+    `</tbody></table></div><form class="panel-b inline" id="addDept"><span class="meta">เพิ่มฝ่าย</span><label class="sr" for="ndc">รหัสฝ่าย</label><input class="fld mono" id="ndc" name="code" placeholder="รหัส เช่น AP" maxlength="10" required style="width:110px"><label class="sr" for="ndn">ชื่อฝ่าย</label><input class="fld" id="ndn" name="name" placeholder="ชื่อฝ่าย" required style="width:220px"><label class="sr" for="ndp">ผู้รับผิดชอบของฝ่ายนี้</label><input class="fld" id="ndp" name="people" placeholder="ผู้รับผิดชอบของฝ่ายนี้ (คั่นด้วย , )" required style="width:300px"><button class="btn primary" type="submit">เพิ่มฝ่าย</button></form>
+    <div class="meta" style="padding:0 18px 14px">ผู้รับผิดชอบแยกกันในแต่ละฝ่าย ไม่ปนกับ PS · เพิ่มฝ่ายแล้วจะไปที่การตั้งค่าของฝ่ายนั้นทันที เพื่อเพิ่มบริษัทและ KPI ต่อ</div></section>`;
+
+  // period locks
+  const lockMonths = []; for (let m = START; m <= shiftMonth(curPeriod(), 2); m = shiftMonth(m, 1)) lockMonths.push(m);
+  h += `<section class="panel"><div class="panel-h"><h3>🔒 ล็อกงวด (Lock period)</h3><span class="meta">งวดที่ล็อกแล้ว ทุกคนบันทึกหรือแก้สถานะไม่ได้ และแก้การตั้งค่าที่มีผลในงวดนั้นไม่ได้ · เปิด/ปิดได้ที่นี่เท่านั้น</span></div>
+    <div class="stable"><table style="min-width:420px"><thead><tr><th style="width:110px">งวด</th>${deptList().map(x => `<th>${esc(x.code)}</th>`).join("")}<th style="width:150px"></th></tr></thead><tbody>` +
+    lockMonths.slice().reverse().map(m => { const allL = deptList().every(x => isLocked(x.code, m));
+      return `<tr><td class="mono"><b>${esc(mShort(m))}</b>${m===curPeriod()?` <span class="tag info">ปัจจุบัน</span>`:""}</td>` +
+        deptList().map(x => { const L = ((S.locks||{})[m]||{})[x.code];
+          return `<td>${L ? `<button class="btn sm" data-act="lock" data-m="${m}" data-d="${esc(x.code)}" title="ล็อกโดย ${esc(L.by||"")} ${esc(fmtStamp(L.at))}" style="color:var(--warn)">🔒 ล็อกแล้ว</button> <span class="meta" style="font-size:11px">${esc(L.by||"")} ${esc(fmtStamp(L.at).slice(0,10))}</span>` : `<button class="btn sm" data-act="lock" data-m="${m}" data-d="${esc(x.code)}">เปิดอยู่ · กดเพื่อล็อก</button>`}</td>`; }).join("") +
+        `<td><button class="btn sm ${allL?"":"primary"}" data-act="lock-all" data-m="${m}" data-v="${allL?"0":"1"}">${allL?"เปิดล็อกทุกฝ่าย":"ล็อกทุกฝ่าย"}</button></td></tr>`; }).join("") +
+    `</tbody></table></div></section>`;
+
+  // version picker
+  h += `<div class="notice" style="margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink)"><b>กำลังตั้งค่าฝ่าย:</b>` +
+    deptList().map(x => `<button class="chip" data-act="setDept" data-d="${esc(x.code)}" aria-pressed="${x.code===dept}">${esc(x.code)} · ${esc(x.name)}</button>`).join("") +
+    `<span class="meta">ผู้รับผิดชอบ บริษัท KPI และตาราง P/X ด้านล่าง เป็นของฝ่ายที่เลือกเท่านั้น</span></div>`;
+  h += `<section class="panel"><div class="panel-h"><h3>ตั้งค่า KPI ฝ่าย ${esc(dept)} · ${esc(deptName(dept))}</h3>
+    <div class="inline"><label class="meta" for="setFrom">มีผลตั้งแต่งวด</label><select class="fld" id="setFrom" data-act="setFrom">${effOptions().map(m => `<option value="${m}" ${m===S.setFrom?"selected":""}>${esc(mShort(m))}${m===curPeriod()?" (งวดปัจจุบัน)":""}</option>`).join("")}</select></div></div>
+    <div class="panel-b" style="display:grid;gap:8px"><div class="meta">การแก้ไขจะมีผลตั้งแต่งวด <b>${esc(mShort(S.setFrom))}</b> เป็นต้นไป งวดก่อนหน้าใช้การตั้งค่าเดิม ไม่ถูกย้อนแก้ ${src && src.from!==S.setFrom ? `· ตอนนี้แสดงการตั้งค่าที่ใช้อยู่ (เวอร์ชัน ${esc(mShort(src.from))}) เป็นจุดเริ่ม` : src ? "· มีเวอร์ชันของงวดนี้อยู่แล้ว บันทึกจะเขียนทับเวอร์ชันนี้" : "· ฝ่ายนี้ยังไม่มีการตั้งค่า"}</div>
+    <div class="inline"><span class="meta">เวอร์ชันการตั้งค่า:</span>${vers.length ? vers.map(v => `<span class="ver ${src && v.from===src.from?"cur":""}"><span class="mono">${esc(mShort(v.from))}</span>${v.savedBy?`<span class="meta">${esc(v.savedBy)}</span>`:""}${v.from >= curPeriod() && !isLocked(dept, v.from) && vers.length>1 ? `<button class="xbtn" data-act="ver-del" data-from="${esc(v.from)}" aria-label="ลบเวอร์ชัน ${esc(mShort(v.from))}">×</button>` : ""}</span>`).join("") : `<span class="meta">ยังไม่มี</span>`}</div></div></section>`;
+
+  // people
+  h += `<section class="panel"><div class="panel-h"><h3>ผู้รับผิดชอบบริษัท · ฝ่าย ${esc(dept)}</h3><span class="meta">${d.people.length} คน · ใช้เฉพาะฝ่ายนี้</span></div>
+    <div class="panel-b inline">${d.people.map((p,i) => `<span class="pchip">${esc(p)}<button class="xbtn" data-act="d-del-person" data-i="${i}" aria-label="ลบ ${esc(p)}">×</button></span>`).join("") || `<span class="meta">ยังไม่มี</span>`}</div>
+    <form class="panel-b inline" id="addPerson" style="padding-top:0"><label class="sr" for="npn">ชื่อผู้รับผิดชอบ</label><input class="fld" id="npn" name="name" placeholder="ชื่อผู้รับผิดชอบ" required style="width:220px"><button class="btn" type="submit">+ เพิ่มผู้รับผิดชอบ</button></form></section>`;
+
+  // companies
+  h += `<section class="panel"><div class="panel-h"><h3>บริษัท · ฝ่าย ${esc(dept)}</h3><span class="meta">${d.companies.length} บริษัท · เรียงตามรหัส</span></div>
+    <div class="stable"><table><thead><tr><th style="width:90px">รหัส</th><th style="width:120px">ชื่อย่อ</th><th>ชื่อบริษัท</th><th style="width:150px">ผู้รับผิดชอบ</th><th style="width:40px"></th></tr></thead><tbody>` +
+    d.companies.map((c,i) => `<tr><td class="mono">${esc(c.code)}</td><td><input type="text" id="cs-${i}" data-act="d-co" data-i="${i}" data-f="short" value="${esc(c.short)}"></td><td><input type="text" id="cn-${i}" data-act="d-co" data-i="${i}" data-f="name" value="${esc(c.name)}"></td>
+      <td><select id="co-${i}" data-act="d-co" data-i="${i}" data-f="owner">${d.people.includes(c.owner)?"":`<option value="" selected>– เลือก –</option>`}${d.people.map(p => `<option ${p===c.owner?"selected":""}>${esc(p)}</option>`).join("")}</select></td>
+      <td><button class="xbtn" data-act="d-del-co" data-i="${i}" aria-label="ลบ ${esc(c.code)}">×</button></td></tr>`).join("") +
+    `</tbody></table></div><form class="panel-b inline" id="addCo"><span class="meta">เพิ่มบริษัท</span><input class="fld mono" name="code" placeholder="รหัส" required style="width:90px"><input class="fld" name="short" placeholder="ชื่อย่อ" required style="width:110px"><input class="fld" name="name" placeholder="ชื่อบริษัท" required style="width:260px"><select class="fld" name="owner" required>${d.people.length ? d.people.map(p => `<option>${esc(p)}</option>`).join("") : `<option value="">เพิ่มผู้รับผิดชอบก่อน</option>`}</select><button class="btn" type="submit" ${d.people.length?"":"disabled"}>+ เพิ่มบริษัท</button></form></section>`;
+
+  // jobs
+  const ruleSel = (id, t, attrs) => `<select id="${id}" ${attrs}><option value="none" ${t==="none"?"selected":""}>ไม่คำนวณ</option><option value="eom" ${t==="eom"?"selected":""}>วันทำการสุดท้ายของงวด</option><option value="firstWD" ${t==="firstWD"?"selected":""}>วันทำการแรกของเดือนถัดไป</option><option value="day" ${t==="day"?"selected":""}>วันที่ … ของเดือนถัดไป</option></select>`;
+  h += `<section class="panel"><div class="panel-h"><h3>KPI / งานประจำเดือน · ฝ่าย ${esc(dept)}</h3><span class="meta">วันกำหนดนับจากงวดที่ปิด เช่น งวด 10/2026 "วันที่ 14" = 14/11/2026 · วันทำการนับ จ.–ศ.</span></div>
+    <div class="stable"><table><thead><tr><th style="width:44px">ข้อ</th><th>งาน</th><th>กำหนด (ข้อความ)</th><th style="width:200px">วิธีคิดวันกำหนด</th><th style="width:80px">วันที่</th><th style="width:40px"></th></tr></thead><tbody>` +
+    d.jobs.map((j,i) => { const t = (j.due||{}).type||"none"; return `<tr><td class="mono">${j.no}</td><td><input type="text" id="jn-${i}" data-act="d-job" data-i="${i}" data-f="name" value="${esc(j.name)}"></td><td><input type="text" id="jd-${i}" data-act="d-job" data-i="${i}" data-f="dueText" value="${esc(j.dueText)}"></td>
+      <td>${ruleSel("jt-"+i, t, `data-act="d-job" data-i="${i}" data-f="type"`)}</td>
+      <td>${t==="day"?`<input type="number" min="1" max="31" id="jy-${i}" data-act="d-job" data-i="${i}" data-f="day" value="${esc((j.due||{}).day||"")}">`:""}</td>
+      <td><button class="xbtn" data-act="d-del-job" data-i="${i}" aria-label="ลบ KPI ข้อ ${j.no}">×</button></td></tr>`; }).join("") +
+    `</tbody></table></div><form class="panel-b inline" id="addJob"><span class="meta">เพิ่ม KPI</span><input class="fld" name="name" placeholder="ชื่องาน" required style="width:280px"><input class="fld" name="dueText" placeholder="กำหนด (ข้อความ)" style="width:200px">${ruleSel("njt","day",'class="fld" name="type"')}<input class="fld" type="number" name="day" min="1" max="31" value="14" style="width:64px" aria-label="วันที่"><button class="btn" type="submit">+ เพิ่ม KPI</button></form></section>`;
+
+  // matrix
+  h += `<section class="panel"><div class="panel-h"><h3>บริษัทไหนมี KPI ไหน · ฝ่าย ${esc(dept)}</h3><span class="meta">P = ต้องปิดทุกเดือน · X = บริษัทนี้ไม่มีงานนี้ (กดเพื่อสลับ)</span></div>
+    <div class="stable"><table><thead><tr><th>บริษัท</th>${d.jobs.map(j => `<th class="mono" style="text-align:center">${j.no}</th>`).join("")}</tr></thead><tbody>` +
+    d.companies.map(c => `<tr><td class="mono" style="white-space:nowrap">${esc(c.code)} ${esc(c.short)}</td>${d.jobs.map(j => { const p = (d.matrix[c.code]||{})[j.no]==="P"; return `<td style="text-align:center"><button class="tog ${p?"p":""}" data-act="d-mx" data-c="${esc(c.code)}" data-n="${j.no}" aria-label="${esc(c.code)} ข้อ ${j.no}: ${p?"P":"X"}">${p?"P":"X"}</button></td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table></div></section>`;
+
+  h += `<div class="savebar"><span class="meta">${dirty ? `มีการแก้ไขที่ยังไม่บันทึก · จะมีผลตั้งแต่งวด <b>${esc(mShort(S.setFrom))}</b>` : "ยังไม่มีการแก้ไข"}</span><button class="btn" data-act="d-reset" ${dirty?"":"disabled"}>ยกเลิกการแก้ไข</button><button class="btn primary" data-act="d-save" ${dirty?"":"disabled"}>บันทึก (มีผลตั้งแต่ ${esc(mShort(S.setFrom))})</button></div>`;
+
+  // users
+  const users = Object.entries((S.accounts||{}).users||{}).sort((a,b) => a[0].localeCompare(b[0]));
+  const deptBoxes = (name, sel, dis) => deptList().map(x => `<label class="cbx"><input type="checkbox" name="${name}" value="${esc(x.code)}" ${sel.includes(x.code)?"checked":""} ${dis?"disabled":""}>${esc(x.code)}</label>`).join("");
+  h += `<section class="panel"><div class="panel-h"><h3>ผู้ใช้ระบบ</h3><span class="meta">ผู้ดูแลระบบเห็นหน้าตั้งค่าและบันทึกได้ทุกฝ่าย · ผู้บันทึกบันทึกได้เฉพาะฝ่ายที่เลือก</span></div>
+    <div class="stable"><table><thead><tr><th>ชื่อผู้ใช้</th><th style="width:160px">สิทธิ์</th><th>ฝ่ายที่บันทึกได้</th><th style="width:230px">ตั้งรหัสผ่านใหม่</th><th style="width:40px"></th></tr></thead><tbody>` +
+    users.map(([u,a]) => { const r = roleOf(u,a), me = u===S.loginUser;
+      return `<tr><td class="mono"><b>${esc(u)}</b>${me?` <span class="tag info">คุณ</span>`:""}</td>
+        <td><select id="ur-${esc(u)}" data-act="u-role" data-u="${esc(u)}" ${me?"disabled":""}><option value="admin" ${r==="admin"?"selected":""}>ผู้ดูแลระบบ</option><option value="user" ${r==="user"?"selected":""}>ผู้บันทึก</option><option value="viewer" ${r==="viewer"?"selected":""}>ผู้ดูอย่างเดียว</option></select></td>
+        <td>${r==="admin" ? `<span class="meta">ทุกฝ่าย</span>` : r==="viewer" ? `<span class="meta">ดูได้ทุกหน้า บันทึกไม่ได้</span>` : `<form class="inline" data-form="u-depts" data-u="${esc(u)}">${deptBoxes("d", a.depts||[], false)}</form>`}</td>
+        <td><form class="inline" data-form="u-pw" data-u="${esc(u)}"><input type="password" name="p" minlength="8" placeholder="อย่างน้อย 8 ตัว" autocomplete="new-password" required style="width:140px" aria-label="รหัสผ่านใหม่ของ ${esc(u)}"><button class="btn sm" type="submit">ตั้ง</button></form></td>
+        <td>${me ? "" : `<button class="xbtn" data-act="u-del" data-u="${esc(u)}" aria-label="ลบผู้ใช้ ${esc(u)}">×</button>`}</td></tr>`; }).join("") +
+    `</tbody></table></div><form class="panel-b inline" id="addUser"><span class="meta">เพิ่มผู้ใช้</span><input class="fld mono" name="u" placeholder="ชื่อผู้ใช้" required pattern="[A-Za-z0-9._\\-]{3,30}" title="a-z 0-9 . _ - ยาว 3–30 ตัว" style="width:140px" autocomplete="off"><input class="fld" type="password" name="p" minlength="8" placeholder="รหัสผ่าน (≥ 8 ตัว)" required style="width:160px" autocomplete="new-password"><select class="fld" name="role"><option value="user">ผู้บันทึก</option><option value="viewer">ผู้ดูอย่างเดียว</option><option value="admin">ผู้ดูแลระบบ</option></select><span class="meta">ฝ่าย:</span>${deptBoxes("d", [dept], false)}<button class="btn primary" type="submit">+ เพิ่มผู้ใช้</button></form>
+    <div class="meta" style="padding:0 18px 14px">ส่งลิงก์ให้ผู้ใช้ แล้วเข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่านนี้ได้เลย · ผู้ใช้เปลี่ยนรหัสผ่านของตัวเองได้ที่แถวของตัวเอง (ช่อง "ตั้งรหัสผ่านใหม่")</div></section>`;
+  return h + `</div>`;
+}
+
+/* ---------- month popover ---------- */
+const pop = document.getElementById("pop");
+let popState = null;
+function openPicker(anchor, opts){
+  popState = Object.assign({year: Number((opts.current||S.month).slice(0,4)), anchor}, opts);
+  drawPicker(); pop.hidden = false; positionPop(); anchor.setAttribute("aria-expanded","true");
+  const f = pop.querySelector(".pop-g button.cur:not(:disabled)") || pop.querySelector(".pop-g button:not(:disabled)"); if (f) f.focus();
+}
+function closePicker(){ if (!popState) return; pop.hidden = true; popState.anchor.setAttribute("aria-expanded","false"); if (popState.anchor.isConnected) popState.anchor.focus(); popState = null; }
+function positionPop(){
+  if (!popState.anchor.isConnected) return;
+  const r = popState.anchor.getBoundingClientRect(); const w = pop.offsetWidth;
+  pop.style.top = Math.round(r.bottom + 6) + "px";
+  pop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width/2 - w/2))) + "px";
+}
+function drawPicker(){
+  const y = popState.year; document.getElementById("popY").textContent = "ปี "+y;
+  const now = curPeriod(); const sel = popState.selected || [];
+  document.getElementById("popG").innerHTML = TH_MS.map((t,i) => { const m = y+"-"+pad(i+1);
+    return `<button type="button" data-m="${m}" class="${m===popState.current?"cur":""} ${sel.includes(m)?"in":""} ${m===now?"now":""}" aria-pressed="${m===popState.current||sel.includes(m)}" ${m<START?'disabled title="เริ่มเก็บข้อมูล 10/2026"':""}>${t}</button>`; }).join("");
+  document.getElementById("popPrev").disabled = y <= Number(START.slice(0,4));
+  document.getElementById("popHint").textContent = popState.hint || "";
+}
+document.getElementById("popPrev").onclick = () => { popState.year--; drawPicker(); };
+document.getElementById("popNext").onclick = () => { popState.year++; drawPicker(); };
+document.getElementById("popToday").onclick = () => { const m = curPeriod(); const cb = popState.onPick; const keep = popState.multi; cb(m); if (keep){ popState.selected = popState.getSelected(); drawPicker(); } else closePicker(); };
+document.getElementById("popG").onclick = e => { const b = e.target.closest("button[data-m]"); if (!b || b.disabled) return; const cb = popState.onPick; const keep = popState.multi; cb(b.dataset.m); if (keep){ popState.selected = popState.getSelected(); drawPicker(); } else closePicker(); };
+document.addEventListener("mousedown", e => { if (popState && !pop.contains(e.target) && !popState.anchor.contains(e.target)) closePicker(); });
+document.addEventListener("keydown", e => { if (e.key==="Escape" && popState) closePicker(); });
+window.addEventListener("resize", () => { if (popState) positionPop(); });
+window.addEventListener("scroll", () => { if (popState) positionPop(); }, true);
+document.getElementById("mBtn").onclick = e => { if (popState){ closePicker(); return; } openPicker(e.currentTarget, {current:S.month, hint:"เลือกงวดที่ต้องการดู", onPick: m => setMonth(m)}); };
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t){ tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
+document.addEventListener("mousemove", e => { if (tip.hidden) return; const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + w > window.innerWidth - 8) x = e.clientX - w - 14; if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x+"px"; tip.style.top = y+"px"; });
+document.addEventListener("mouseleave", () => tip.hidden = true);
+
+/* ---------- Supabase data layer ---------- */
+let sb = null;
+const CFG = window.APP_CONFIG || {};
+const emailOf = u => u + "@" + (CFG.emailDomain || "fa-close.local");
+const errMsg = e => (e && (e.message || e.error_description)) || "เกิดข้อผิดพลาด";
+
+async function loadConfigTables(){
+  const [d, v, l, p] = await Promise.all([
+    sb.from("depts").select("code,name").order("code"),
+    sb.from("cfg_versions").select("dept,from_period,data,saved_by,saved_at"),
+    sb.from("period_locks").select("period,dept,locked_by,locked_at"),
+    sb.from("profiles").select("id,username,role,depts,active").eq("active", true)
+  ]);
+  for (const r of [d, v, l, p]) if (r.error) throw r.error;
+  S.depts = d.data;
+  S.versions = v.data.map(r => Object.assign({}, r.data, {dept: r.dept, from: r.from_period, savedBy: r.saved_by, savedAt: r.saved_at}));
+  const locks = {};
+  for (const r of l.data) (locks[r.period] = locks[r.period] || {})[r.dept] = {by: r.locked_by, at: r.locked_at};
+  S.locks = locks;
+  const users = {};
+  for (const r of p.data) users[r.username] = {id: r.id, role: r.role, depts: r.depts || [], active: r.active};
+  S.accounts = {users};
+  S.dLoaded = true; S.vLoaded = true;
+}
+let monthsReq = 0;
+async function loadMonths(){
+  if (!sb || !S.loginUser) return;
+  const ms = dashMonths(), req = ++monthsReq;
+  const r = await sb.from("close_items").select("dept,period,company,kpi_no,status,done_date,note,recorded_by,recorded_at").in("period", ms);
+  if (req !== monthsReq) return;
+  if (r.error){ S.error = "โหลดสถานะไม่ได้: " + errMsg(r.error); render(); return; }
+  const o = {};
+  for (const x of r.data){
+    const dm = ((o[x.dept] = o[x.dept] || {})[x.period] = o[x.dept][x.period] || {});
+    const co = dm[x.company] = dm[x.company] || {dept: x.dept, month: x.period, company: x.company, items: {}};
+    co.items[x.kpi_no] = {s: x.status, d: x.done_date, n: x.note || "", by: x.recorded_by, at: x.recorded_at};
+  }
+  S.closesBy = o; S.monthLoaded = true; S.error = null; render();
+}
+const subMonths = () => { loadMonths(); };
+async function reloadAll(){
+  try { await loadConfigTables(); S.error = null; } catch(e){ S.error = "โหลดข้อมูลไม่ได้: " + errMsg(e); }
+  if (S.loginUser && !(S.accounts.users||{})[S.loginUser]){ await doLogout("บัญชีนี้ถูกปิดการใช้งานแล้ว"); return; }
+  render(); await loadMonths();
+}
+let rtChannel = null, rtTimer = null, rtItems = false, rtConfig = false;
+function startRealtime(){
+  if (rtChannel) return;
+  rtChannel = sb.channel("mec-live")
+    .on("postgres_changes", {event: "*", schema: "public"}, payload => {
+      if (payload.table === "close_items") rtItems = true; else rtConfig = true;
+      clearTimeout(rtTimer);
+      rtTimer = setTimeout(async () => {
+        const c = rtConfig, i = rtItems; rtConfig = rtItems = false;
+        if (c) { try { await loadConfigTables(); } catch(e) {} render(); }
+        if (i || c) loadMonths();
+      }, 400);
+    }).subscribe();
+}
+async function afterLogin(user){
+  const r = await sb.from("profiles").select("id,username,role,depts,active").eq("id", user.id).maybeSingle();
+  if (r.error || !r.data || !r.data.active){
+    await sb.auth.signOut();
+    S.loginErr = r.error ? errMsg(r.error) : "บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานระบบ"; render(); return;
+  }
+  S.loginUser = r.data.username; S.myId = r.data.id; S.writable = true; S.admin = r.data.role === "admin";
+  S.accounts = {users: {[r.data.username]: {id: r.data.id, role: r.data.role, depts: r.data.depts || [], active: true}}};
+  S.loginErr = ""; render();
+  await reloadAll(); startRealtime();
+}
+async function doLogout(msg){
+  try { if (rtChannel) { await sb.removeChannel(rtChannel); } } catch(e) {}
+  rtChannel = null;
+  try { await sb.auth.signOut(); } catch(e) {}
+  S.loginUser = null; S.myId = null; S.writable = false; S.admin = false; S.draft = null;
+  S.accounts = {users: {}}; S.closesBy = {}; S.versions = []; S.depts = null; S.locks = {}; S.vLoaded = false;
+  if (msg) S.loginErr = msg;
+  if (S.view === "setup") location.hash = "tasks";
+  render();
+}
+
+/* ---------- writes ---------- */
+const chains = {};
+function writeItem(dept, code, no, patch){
+  const month = S.month;
+  if (!sb || !canRecord(dept)) return;
+  if (isLocked(dept, month)){ toast("งวด "+mShort(month)+" ของฝ่าย "+dept+" ถูกล็อกแล้ว บันทึกไม่ได้"); render(); return; }
+  const dm = ((S.closesBy[dept] = S.closesBy[dept] || {})[month] = (S.closesBy[dept][month] || {}));
+  const cur = ((dm[code]||{}).items||{})[no] || {};
+  const item = Object.assign({s:"open", d:null, n:""}, cur, patch, {by:S.loginUser, at:new Date().toISOString()});
+  dm[code] = Object.assign({dept, month, company:code}, dm[code], {items: Object.assign({}, (dm[code]||{}).items, {[no]: item})});
+  render();
+  const key = dept+"|"+month+"|"+code+"|"+no;
+  chains[key] = (chains[key]||Promise.resolve()).then(async () => {
+    const r = await sb.from("close_items").upsert({dept, period: month, company: code, kpi_no: +no, status: item.s, done_date: item.d || null, note: item.n || "", recorded_by: S.loginUser, recorded_at: item.at});
+    if (r.error) throw r.error;
+  }).catch(e => { toast("บันทึกไม่สำเร็จ: " + errMsg(e)); loadMonths(); });
+}
+let toastT;
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
+const saveCmp = () => lsSet("mec.cmp", JSON.stringify(S.cmp));
+const adminsIn = users => Object.entries(users).filter(([u,a]) => roleOf(u,a)==="admin").length;
+async function run(promise, okMsg){
+  const r = await promise;
+  if (r && r.error){ toast("บันทึกไม่สำเร็จ: " + errMsg(r.error)); await reloadAll(); return false; }
+  if (okMsg) toast(okMsg);
+  await reloadAll(); return true;
+}
+
+/* ---------- events ---------- */
+main.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled || b.tagName==="SELECT" || b.tagName==="INPUT") return;
+  const a = b.dataset.act;
+  if (a==="dept"){ S.dept = b.dataset.d; lsSet("mec.dept", S.dept); S.person = "all"; render(); }
+  else if (a==="dashDept"){ S.dashDept = b.dataset.d; lsSet("mec.dashDept", S.dashDept); S.person = "all"; S.fCompany = "all"; render(); }
+  else if (a==="person"){ S.person = b.dataset.p; S.fCompany = "all"; render(); }
+  else if (a==="co"){ S.coKey = b.dataset.k; lsSet("mec.coKey", S.coKey); render(); }
+  else if (a==="tco"){ const c = b.dataset.c; S.tCos = S.tCos.includes(c) ? S.tCos.filter(x => x!==c) : [...S.tCos, c]; lsSet("mec.tCos", JSON.stringify(S.tCos)); render(); }
+  else if (a==="tco-all"){ S.tCos = []; lsSet("mec.tCos", "[]"); render(); }
+  else if (a==="tstat"){ S.tStatus = b.dataset.s; lsSet("mec.tStatus", S.tStatus); render(); }
+  else if (a==="goto"){ const d = b.dataset.d || "PS"; if (S.dept!=="all") S.dept = d; lsSet("mec.dept", S.dept); S.person = "all"; S.tStatus = "all"; S.coKey = d+"|"+b.dataset.c; lsSet("mec.coKey", S.coKey); tip.hidden = true; location.hash = "tasks"; }
+  else if (a==="focus"){ S.focus = b.dataset.f; render(); }
+  else if (a==="fco-row"){ S.fCompany = S.fCompany===b.dataset.c ? "all" : b.dataset.c; render(); }
+  else if (a==="pickmonth"){ tip.hidden = true; setMonth(b.dataset.m); }
+  else if (a==="cmp-del"){ S.cmp = S.cmp.filter(m => m!==b.dataset.m); saveCmp(); render(); }
+  else if (a==="cmp-preset"){
+    const p = b.dataset.p;
+    if (p==="yoy"){ const ly = shiftMonth(S.month,-12);
+      if (ly < START){ toast("ยังไม่มีข้อมูล "+mShort(ly)+" (เริ่มเก็บ 10/2026)"); return; }
+      S.cmp = [ly, S.month]; S.base = ly; lsSet("mec.base", ly); }
+    else S.cmp = lastN(S.month, Number(p));
+    saveCmp(); subMonths(); render();
+  }
+  else if (a==="cmp-add"){
+    openPicker(b, {current:null, multi:true, selected:dashMonths(), getSelected:dashMonths, hint:"กดเพื่อเพิ่ม/เอาออก (สูงสุด 13 เดือน)",
+      onPick: m => { if (m===S.month) return; if (S.cmp.includes(m)) S.cmp = S.cmp.filter(x => x!==m); else if (dashMonths().length < 13) S.cmp = [...S.cmp, m]; else toast("เทียบได้สูงสุด 13 เดือน");
+        saveCmp(); subMonths(); render(); }});
+  }
+  else if (a==="set"){
+    const s = b.dataset.s; const patch = {s};
+    if (s==="done"){ const cur = recOf(b.dataset.d, S.month, b.dataset.c, b.dataset.n); patch.d = (cur && cur.d) || todayISO(); }
+    else patch.d = null;
+    writeItem(b.dataset.d, b.dataset.c, b.dataset.n, patch);
+    if (S.tStatus && S.tStatus!=="all") toast(`บันทึกข้อ ${b.dataset.n} เป็น "${s==="done"?"ปิดแล้ว":s==="none"?"O ไม่มีรายการ":"ยังไม่ปิด"}" แล้ว`);
+  }
+  else if (a==="logout"){ await doLogout(); }
+  // setup (admins only — also enforced by database policies)
+  else if (!isSuper()) return;
+  else if (a==="lock" || a==="lock-all"){
+    const m = b.dataset.m;
+    if (a==="lock"){ const d = b.dataset.d;
+      if (isLocked(d, m)) await run(sb.from("period_locks").delete().eq("period", m).eq("dept", d), "เปิดล็อกงวด "+mShort(m)+" ฝ่าย "+d+" แล้ว");
+      else await run(sb.from("period_locks").upsert({period: m, dept: d, locked_by: S.loginUser}), "ล็อกงวด "+mShort(m)+" ฝ่าย "+d+" แล้ว"); }
+    else if (b.dataset.v==="1") await run(sb.from("period_locks").upsert(deptList().filter(x => !isLocked(x.code, m)).map(x => ({period: m, dept: x.code, locked_by: S.loginUser}))), "ล็อกงวด "+mShort(m)+" ทุกฝ่ายแล้ว");
+    else await run(sb.from("period_locks").delete().eq("period", m), "เปิดล็อกงวด "+mShort(m)+" ทุกฝ่ายแล้ว");
+  }
+  else if (a==="setDept"){ S.setDept = b.dataset.d; S.draft = null; render(); }
+  else if (a==="d-mx"){ const m = S.draft.matrix[b.dataset.c] = S.draft.matrix[b.dataset.c] || {}; m[b.dataset.n] = m[b.dataset.n]==="P" ? "X" : "P"; render(); }
+  else if (a==="d-del-person"){ S.draft.people.splice(+b.dataset.i, 1); render(); }
+  else if (a==="d-del-co"){ const c = S.draft.companies.splice(+b.dataset.i, 1)[0]; if (c) delete S.draft.matrix[c.code]; render(); }
+  else if (a==="d-del-job"){ const j = S.draft.jobs.splice(+b.dataset.i, 1)[0]; if (j) for (const k in S.draft.matrix) delete S.draft.matrix[k][j.no]; render(); }
+  else if (a==="d-reset"){ S.draft = null; render(); }
+  else if (a==="d-save") saveCfg();
+  else if (a==="ver-del"){
+    if (b.dataset.confirm!=="1"){ b.dataset.confirm = "1"; b.textContent = "ลบ?"; b.style.width = "auto"; setTimeout(() => { if (b.isConnected){ b.dataset.confirm = ""; b.textContent = "×"; } }, 3000); return; }
+    S.draft = null;
+    await run(sb.from("cfg_versions").delete().eq("dept", S.setDept).eq("from_period", b.dataset.from), "ลบเวอร์ชัน "+mShort(b.dataset.from)+" แล้ว");
+  }
+  else if (a==="u-del"){
+    const u = b.dataset.u; const users = clone(S.accounts.users||{});
+    if (u===S.loginUser || !users[u]) return;
+    if (b.dataset.confirm!=="1"){ b.dataset.confirm = "1"; b.textContent = "ลบ?"; b.style.width = "auto"; setTimeout(() => { if (b.isConnected){ b.dataset.confirm = ""; b.textContent = "×"; } }, 3000); return; }
+    const id = users[u].id; delete users[u];
+    if (!adminsIn(users)){ toast("ต้องมีผู้ดูแลระบบอย่างน้อย 1 คน"); return; }
+    await run(sb.from("profiles").delete().eq("id", id), "ลบผู้ใช้ "+u+" แล้ว");
+  }
+});
+main.addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.matches(".ditem,.dgrp,tr.click")){ e.preventDefault(); e.target.click(); } });
+main.addEventListener("change", async e => {
+  const t = e.target; const a = t.dataset.act;
+  const form = t.closest("form[data-form]");
+  if (form && form.dataset.form==="u-depts" && isSuper()){
+    const u = form.dataset.u, acc = (S.accounts.users||{})[u]; if (!acc) return;
+    const depts = [...form.querySelectorAll("input[name=d]:checked")].map(x => x.value);
+    t.blur(); await run(sb.from("profiles").update({depts}).eq("id", acc.id), "อัปเดตฝ่ายของ "+u+" แล้ว"); return;
+  }
+  if (!a) return;
+  if (a==="date"){
+    const v = t.value.trim() ? parseDMY(t.value) : todayISO();
+    if (!v){ toast("รูปแบบวันที่ไม่ถูกต้อง ใช้ dd/mm/yyyy เช่น 14/11/2026"); t.blur(); render(); return; }
+    t.blur(); writeItem(t.dataset.d, t.dataset.c, t.dataset.n, {d: v}); return;
+  }
+  if (a==="note"){ writeItem(t.dataset.d, t.dataset.c, t.dataset.n, {n: t.value.trim().slice(0,300)}); return; }
+  if (a==="fco"){ S.fCompany = t.value; t.blur(); render(); return; }
+  if (a==="base"){ S.base = t.value; lsSet("mec.base", t.value); t.blur(); render(); return; }
+  if (!isSuper()) return;
+  if (a==="setFrom"){ S.setFrom = t.value; S.draft = null; t.blur(); render(); return; }
+  if (a==="dept-name"){ const v = t.value.trim(); const d = deptList()[+t.dataset.i]; t.blur(); if (!v || !d){ render(); return; }
+    await run(sb.from("depts").update({name: v}).eq("code", d.code), "บันทึกชื่อฝ่ายแล้ว"); return; }
+  if (a==="u-role"){
+    const users = clone(S.accounts.users||{}); const u = t.dataset.u; if (!users[u]) return;
+    users[u].role = t.value;
+    const patch = {role: t.value};
+    if (t.value==="user" && !(users[u].depts||[]).length) patch.depts = [S.setDept];
+    t.blur(); if (!adminsIn(users)){ toast("ต้องมีผู้ดูแลระบบอย่างน้อย 1 คน"); render(); return; }
+    await run(sb.from("profiles").update(patch).eq("id", users[u].id), "เปลี่ยนสิทธิ์ "+u+" แล้ว"); return;
+  }
+  if (a==="d-co"){ S.draft.companies[+t.dataset.i][t.dataset.f] = t.value; }
+  else if (a==="d-job"){ const j = S.draft.jobs[+t.dataset.i]; const f = t.dataset.f;
+    if (f==="type"){ j.due = {type:t.value}; if (t.value==="day") j.due.day = 14; }
+    else if (f==="day"){ j.due = {type:"day", day: Math.min(31, Math.max(1, +t.value||1))}; }
+    else j[f] = t.value; }
+  else return;
+  setTimeout(() => { t.blur(); render(); }, 0);
+});
+main.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const blurRender = () => { if (document.activeElement) document.activeElement.blur(); render(); };
+  if (f.id==="loginForm"){
+    const u = f.u.value.trim().toLowerCase(), p = f.p.value;
+    const btn = f.querySelector("button[type=submit]"); if (btn) { btn.disabled = true; btn.textContent = "กำลังเข้าสู่ระบบ…"; }
+    const r = await sb.auth.signInWithPassword({email: emailOf(u), password: p});
+    if (r.error){ S.loginErr = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"; blurRender(); return; }
+    if (document.activeElement) document.activeElement.blur();
+    await afterLogin(r.data.user); if (S.loginUser) toast("เข้าสู่ระบบแล้ว"); return;
+  }
+  if (f.dataset.form==="u-pw"){
+    const u = f.dataset.u, p = f.p.value; if (p.length < 8){ toast("รหัสผ่านต้องยาวอย่างน้อย 8 ตัว"); return; }
+    if (u===S.loginUser){ const r = await sb.auth.updateUser({password: p}); toast(r.error ? "เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errMsg(r.error) : "เปลี่ยนรหัสผ่านของคุณแล้ว"); f.reset(); blurRender(); return; }
+    if (!isSuper()) return;
+    const acc = (S.accounts.users||{})[u]; if (!acc) return;
+    const r = await sb.rpc("admin_set_password", {p_user: acc.id, p_password: p});
+    toast(r.error ? "ตั้งรหัสผ่านไม่สำเร็จ: "+errMsg(r.error) : "ตั้งรหัสผ่านใหม่ของ "+u+" แล้ว"); f.reset(); blurRender(); return;
+  }
+  if (!isSuper()) return;
+  if (f.id==="addPerson"){
+    const n = f.name.value.trim(); if (!n) return;
+    if (S.draft.people.includes(n)){ toast("มีชื่อนี้แล้ว"); return; }
+    S.draft.people.push(n); f.reset(); blurRender();
+  } else if (f.id==="addCo"){
+    const code = f.code.value.trim(), short = f.short.value.trim(), name = f.name.value.trim(), owner = f.owner.value;
+    if (S.draft.companies.some(c => c.code===code)){ toast("มีรหัสบริษัท "+code+" แล้ว"); return; }
+    S.draft.companies.push({code, short, name, owner}); S.draft.companies.sort(byCode);
+    S.draft.matrix[code] = Object.fromEntries(S.draft.jobs.map(j => [j.no, "P"]));
+    f.reset(); blurRender();
+  } else if (f.id==="addJob"){
+    const all = [...S.draft.jobs, ...versionsOf(S.setDept).flatMap(v => v.jobs||[])];
+    const no = Math.max(0, ...all.map(j => +j.no||0)) + 1;
+    const type = f.type.value, due = {type}; if (type==="day") due.day = Math.min(31, Math.max(1, +f.day.value||14));
+    S.draft.jobs.push({no, name: f.name.value.trim(), dueText: f.dueText.value.trim() || "-", due});
+    for (const c of S.draft.companies){ (S.draft.matrix[c.code] = S.draft.matrix[c.code] || {})[no] = "P"; }
+    f.reset(); blurRender();
+  } else if (f.id==="addDept"){
+    const code = f.code.value.trim().toUpperCase(), name = f.name.value.trim();
+    if (!/^[A-Z0-9]{1,10}$/.test(code)){ toast("รหัสฝ่ายใช้ A–Z, 0–9 ไม่เกิน 10 ตัว"); return; }
+    if (deptList().some(d => d.code===code)){ toast("มีฝ่าย "+code+" แล้ว"); return; }
+    const people = [...new Set(f.people.value.split(",").map(s => s.trim()).filter(Boolean))];
+    if (!people.length){ toast("ใส่ผู้รับผิดชอบของฝ่ายอย่างน้อย 1 คน"); return; }
+    const r1 = await sb.from("depts").insert({code, name});
+    if (r1.error){ toast("เพิ่มฝ่ายไม่สำเร็จ: "+errMsg(r1.error)); return; }
+    const from = curPeriod();
+    await run(sb.from("cfg_versions").upsert({dept: code, from_period: from, data: {people, companies: [], jobs: [], matrix: {}}, saved_by: S.loginUser}), "เพิ่มฝ่าย "+code+" แล้ว");
+    S.setDept = code; S.setFrom = from; S.draft = null; f.reset(); blurRender();
+  } else if (f.id==="addUser"){
+    const u = f.u.value.trim().toLowerCase(), p = f.p.value, role = f.role.value;
+    const depts = [...f.querySelectorAll("input[name=d]:checked")].map(x => x.value);
+    if ((S.accounts.users||{})[u]){ toast("มีผู้ใช้ "+u+" แล้ว"); return; }
+    if (role==="user" && !depts.length){ toast("เลือกฝ่ายที่ผู้บันทึกบันทึกได้อย่างน้อย 1 ฝ่าย"); return; }
+    // create the login with a separate client so the admin's own session is kept
+    const tmp = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mec-signup"}});
+    const s = await tmp.auth.signUp({email: emailOf(u), password: p});
+    if (s.error){ toast("สร้างบัญชีไม่สำเร็จ: "+errMsg(s.error)); return; }
+    if (!s.data.user || (s.data.user.identities && s.data.user.identities.length===0)){ toast("มีบัญชี "+u+" ในระบบอยู่แล้ว (ถ้าเคยลบไป ให้ติดต่อผู้ดูแล Supabase)"); return; }
+    const ok = await run(sb.from("profiles").insert({id: s.data.user.id, username: u, role, depts: role==="user" ? depts : []}), "เพิ่มผู้ใช้ "+u+" แล้ว");
+    if (ok) { f.reset(); blurRender(); }
+  }
+});
+main.addEventListener("focusout", () => setTimeout(() => { if (S.pendingRender) render(); }, 0));
+
+async function saveCfg(){
+  if (!isSuper() || !sb) return;
+  if (isLocked(S.setDept, S.setFrom)){ toast("งวด "+mShort(S.setFrom)+" ถูกล็อกแล้ว เลือกงวดที่มีผลใหม่"); return; }
+  const d = S.draft;
+  if (d.companies.some(c => !d.people.includes(c.owner))){ toast("มีบริษัทที่ยังไม่ได้เลือกผู้รับผิดชอบ"); return; }
+  const data = {people: d.people, companies: d.companies, jobs: d.jobs, matrix: d.matrix};
+  const ok = await run(sb.from("cfg_versions").upsert({dept: S.setDept, from_period: S.setFrom, data, saved_by: S.loginUser, saved_at: new Date().toISOString()}), "บันทึกแล้ว มีผลตั้งแต่งวด "+mShort(S.setFrom));
+  if (ok) { S.draft = null; render(); }
+}
+
+/* ---------- routing & month ---------- */
+function route(){ const h = location.hash.replace("#",""); S.view = ["tasks","summary","setup"].includes(h) ? h : "tasks"; render(); }
+window.addEventListener("hashchange", route);
+document.getElementById("mPrev").onclick = () => setMonth(shiftMonth(S.month,-1));
+document.getElementById("mNext").onclick = () => setMonth(shiftMonth(S.month,1));
+function setMonth(m){ if (m < START){ toast("เริ่มเก็บข้อมูลตั้งแต่ 10/2026"); m = START; } S.month = m; lsSet("mec.month", m); subMonths(); render(); }
+
+async function boot(){
+  S.accounts = {users: {}};
+  route();
+  if (!window.supabase || !CFG.supabaseUrl || !CFG.supabaseAnonKey || /YOUR_/.test(CFG.supabaseUrl + CFG.supabaseAnonKey)){ S.offline = true; render(); return; }
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  S.db = sb;
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) await afterLogin(data.session.user); else render();
+}
+boot();
+})();
+</script>
+</body>
+</html>
