@@ -496,14 +496,12 @@ function renderTasks(){
   // companies in scope (each with its department's config for this period)
   const all = [];
   for (const dc of depts){ const cfg = cfgFor(dc, S.month); if (!cfg) continue; for (const c of cfg.companies) all.push({dc, cfg, c}); }
-  const people = [...new Set(all.flatMap(r => r.cfg.people))];
-  if (S.person!=="all" && !people.includes(S.person)) S.person = "all";
+  S.person = "all"; // no responsible-person filter on this page
   const coOpts = new Map();
-  for (const r of all) if (S.person==="all" || r.c.owner===S.person) if (!coOpts.has(r.c.code)) coOpts.set(r.c.code, r.c.short);
+  for (const r of all) if (!coOpts.has(r.c.code)) coOpts.set(r.c.code, r.c.short);
   S.tCos = (S.tCos||[]).filter(c => coOpts.has(c));
   const multi = S.tCos.length > 0;
-  let h = `<div class="chips">${deptChips("dept", S.dept, true)}<span class="gap"></span><span class="lab">ผู้รับผิดชอบ</span>` +
-    ["all", ...people].map(p => `<button class="chip" data-act="person" data-p="${esc(p)}" aria-pressed="${S.person===p}">${p==="all"?"ทั้งหมด":esc(p)}</button>`).join("") + `</div>`;
+  let h = `<div class="chips">${deptChips("dept", S.dept, true)}</div>`;
   h += `<div class="chips" role="group" aria-label="เลือกบริษัท (เลือกได้หลายบริษัท)"><span class="lab">บริษัท</span><button class="chip" data-act="tco-all" aria-pressed="${!multi}">ทุกบริษัท</button>` +
     [...coOpts].sort((a,b) => a[0].localeCompare(b[0])).map(([code, short]) => `<button class="chip" data-act="tco" data-c="${esc(code)}" aria-pressed="${S.tCos.includes(code)}"><span class="mono">${esc(code)}</span> ${esc(short)}</button>`).join("") +
     (multi ? `<span class="meta" style="margin-left:6px">เลือก ${S.tCos.length} บริษัท</span>` : "") + `</div>`;
@@ -839,9 +837,9 @@ function renderSetup(){
       return `<tr><td class="mono"><b>${esc(u)}</b>${me?` <span class="tag info">คุณ</span>`:""}</td>
         <td><select id="ur-${esc(u)}" data-act="u-role" data-u="${esc(u)}" ${me?"disabled":""}><option value="admin" ${r==="admin"?"selected":""}>ผู้ดูแลระบบ</option><option value="user" ${r==="user"?"selected":""}>ผู้บันทึก</option><option value="viewer" ${r==="viewer"?"selected":""}>ผู้ดูอย่างเดียว</option></select></td>
         <td>${r==="admin" ? `<span class="meta">ทุกฝ่าย</span>` : r==="viewer" ? `<span class="meta">ดูได้ทุกหน้า บันทึกไม่ได้</span>` : `<form class="inline" data-form="u-depts" data-u="${esc(u)}">${deptBoxes("d", a.depts||[], false)}</form>`}</td>
-        <td><form class="inline" data-form="u-pw" data-u="${esc(u)}"><input type="password" name="p" minlength="8" placeholder="อย่างน้อย 8 ตัว" autocomplete="new-password" required style="width:140px" aria-label="รหัสผ่านใหม่ของ ${esc(u)}"><button class="btn sm" type="submit">ตั้ง</button></form></td>
+        <td><form class="inline" data-form="u-pw" data-u="${esc(u)}"><input type="password" name="p" minlength="6" placeholder="อย่างน้อย 6 ตัว" autocomplete="new-password" required style="width:140px" aria-label="รหัสผ่านใหม่ของ ${esc(u)}"><button class="btn sm" type="submit">ตั้ง</button></form></td>
         <td>${me ? "" : `<button class="xbtn" data-act="u-del" data-u="${esc(u)}" aria-label="ลบผู้ใช้ ${esc(u)}">×</button>`}</td></tr>`; }).join("") +
-    `</tbody></table></div><form class="panel-b inline" id="addUser"><span class="meta">เพิ่มผู้ใช้</span><input class="fld mono" name="u" placeholder="ชื่อผู้ใช้" required pattern="[A-Za-z0-9._\\-]{3,30}" title="a-z 0-9 . _ - ยาว 3–30 ตัว" style="width:140px" autocomplete="off"><input class="fld" type="password" name="p" minlength="8" placeholder="รหัสผ่าน (≥ 8 ตัว)" required style="width:160px" autocomplete="new-password"><select class="fld" name="role"><option value="user">ผู้บันทึก</option><option value="viewer">ผู้ดูอย่างเดียว</option><option value="admin">ผู้ดูแลระบบ</option></select><span class="meta">ฝ่าย:</span>${deptBoxes("d", [dept], false)}<button class="btn primary" type="submit">+ เพิ่มผู้ใช้</button></form>
+    `</tbody></table></div><form class="panel-b inline" id="addUser"><span class="meta">เพิ่มผู้ใช้</span><input class="fld" name="u" placeholder="ชื่อผู้ใช้ (ตั้งได้อิสระ)" required maxlength="60" style="width:180px" autocomplete="off"><input class="fld" type="password" name="p" minlength="6" placeholder="รหัสผ่าน (≥ 6 ตัว)" required style="width:160px" autocomplete="new-password"><select class="fld" name="role"><option value="user">ผู้บันทึก</option><option value="viewer">ผู้ดูอย่างเดียว</option><option value="admin">ผู้ดูแลระบบ</option></select><span class="meta">ฝ่าย:</span>${deptBoxes("d", [dept], false)}<button class="btn primary" type="submit">+ เพิ่มผู้ใช้</button></form>
     <div class="meta" style="padding:0 18px 14px">ส่งลิงก์ให้ผู้ใช้ แล้วเข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่านนี้ได้เลย · ผู้ใช้เปลี่ยนรหัสผ่านของตัวเองได้ที่แถวของตัวเอง (ช่อง "ตั้งรหัสผ่านใหม่")</div></section>`;
   return h + `</div>`;
 }
@@ -890,7 +888,15 @@ document.addEventListener("mouseleave", () => tip.hidden = true);
 /* ---------- Supabase data layer ---------- */
 let sb = null;
 const CFG = window.APP_CONFIG || {};
-const emailOf = u => u + "@" + (CFG.emailDomain || "fa-close.local");
+// usernames are free text; the login email is derived from them.
+// Simple ASCII names keep the readable form (hofacaa01@domain) so existing logins still work.
+const normUser = u => String(u || "").trim().replace(/\s+/g, " ").toLowerCase();
+async function emailOf(u){
+  const n = normUser(u), dom = CFG.emailDomain || "fa-close.local";
+  if (/^[a-z0-9._-]{1,64}$/.test(n)) return n + "@" + dom;
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(n));
+  return "u-" + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("").slice(0, 32) + "@" + dom;
+}
 const errMsg = e => (e && (e.message || e.error_description)) || "เกิดข้อผิดพลาด";
 
 async function loadConfigTables(){
@@ -1107,15 +1113,15 @@ main.addEventListener("submit", async e => {
   const f = e.target;
   const blurRender = () => { if (document.activeElement) document.activeElement.blur(); render(); };
   if (f.id==="loginForm"){
-    const u = f.u.value.trim().toLowerCase(), p = f.p.value;
+    const u = normUser(f.u.value), p = f.p.value;
     const btn = f.querySelector("button[type=submit]"); if (btn) { btn.disabled = true; btn.textContent = "กำลังเข้าสู่ระบบ…"; }
-    const r = await sb.auth.signInWithPassword({email: emailOf(u), password: p});
-    if (r.error){ S.loginErr = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"; blurRender(); return; }
+    const r = await sb.auth.signInWithPassword({email: await emailOf(u), password: p});
+    if (r.error){ S.loginErr = /confirm/i.test(r.error.message||"") ? "บัญชีนี้ยังไม่ได้รับการยืนยัน ติดต่อผู้ดูแลระบบ" : "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"; blurRender(); return; }
     if (document.activeElement) document.activeElement.blur();
     await afterLogin(r.data.user); if (S.loginUser) toast("เข้าสู่ระบบแล้ว"); return;
   }
   if (f.dataset.form==="u-pw"){
-    const u = f.dataset.u, p = f.p.value; if (p.length < 8){ toast("รหัสผ่านต้องยาวอย่างน้อย 8 ตัว"); return; }
+    const u = f.dataset.u, p = f.p.value; if (p.length < 6){ toast("รหัสผ่านต้องยาวอย่างน้อย 6 ตัว"); return; }
     if (u===S.loginUser){ const r = await sb.auth.updateUser({password: p}); toast(r.error ? "เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errMsg(r.error) : "เปลี่ยนรหัสผ่านของคุณแล้ว"); f.reset(); blurRender(); return; }
     if (!isSuper()) return;
     const acc = (S.accounts.users||{})[u]; if (!acc) return;
@@ -1152,14 +1158,22 @@ main.addEventListener("submit", async e => {
     await run(sb.from("cfg_versions").upsert({dept: code, from_period: from, data: {people, companies: [], jobs: [], matrix: {}}, saved_by: S.loginUser}), "เพิ่มฝ่าย "+code+" แล้ว");
     S.setDept = code; S.setFrom = from; S.draft = null; f.reset(); blurRender();
   } else if (f.id==="addUser"){
-    const u = f.u.value.trim().toLowerCase(), p = f.p.value, role = f.role.value;
+    const u = normUser(f.u.value), p = f.p.value, role = f.role.value;
+    if (!u){ toast("ใส่ชื่อผู้ใช้"); return; }
+    if (p.length < 6){ toast("รหัสผ่านต้องยาวอย่างน้อย 6 ตัว"); return; }
     const depts = [...f.querySelectorAll("input[name=d]:checked")].map(x => x.value);
     if ((S.accounts.users||{})[u]){ toast("มีผู้ใช้ "+u+" แล้ว"); return; }
     if (role==="user" && !depts.length){ toast("เลือกฝ่ายที่ผู้บันทึกบันทึกได้อย่างน้อย 1 ฝ่าย"); return; }
     // create the login with a separate client so the admin's own session is kept
     const tmp = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mec-signup"}});
-    const s = await tmp.auth.signUp({email: emailOf(u), password: p});
-    if (s.error){ toast("สร้างบัญชีไม่สำเร็จ: "+errMsg(s.error)); return; }
+    const s = await tmp.auth.signUp({email: await emailOf(u), password: p});
+    if (s.error){
+      const code = s.error.code || "";
+      toast(code==="over_email_send_rate_limit" || /rate limit/i.test(s.error.message||"")
+        ? "สร้างบัญชีไม่สำเร็จ: Supabase ยังเปิด Confirm email อยู่ ให้ปิดที่ Authentication → Sign In / Providers"
+        : code==="weak_password" ? "รหัสผ่านสั้นหรือง่ายเกินไป" : "สร้างบัญชีไม่สำเร็จ: "+errMsg(s.error));
+      return; }
+    if (!s.data.session){ toast("สร้างบัญชีแล้วแต่ยังไม่ยืนยัน: ให้ปิด Confirm email ใน Supabase ก่อน แล้วสร้างใหม่"); return; }
     if (!s.data.user || (s.data.user.identities && s.data.user.identities.length===0)){ toast("มีบัญชี "+u+" ในระบบอยู่แล้ว (ถ้าเคยลบไป ให้ติดต่อผู้ดูแล Supabase)"); return; }
     const ok = await run(sb.from("profiles").insert({id: s.data.user.id, username: u, role, depts: role==="user" ? depts : []}), "เพิ่มผู้ใช้ "+u+" แล้ว");
     if (ok) { f.reset(); blurRender(); }
