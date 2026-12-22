@@ -269,6 +269,10 @@ table.mx td.pc{padding:0 12px;white-space:nowrap;font-family:var(--f-mono)}
 .lform input{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 12px;font-size:15px}
 .lform .btn{margin-top:12px;padding:11px;font-size:15px}
 .lform .err{color:var(--bad);font-size:13px;margin-top:4px}
+.pwdlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(380px,calc(100vw - 32px));box-shadow:0 12px 32px rgba(8,30,32,.22)}
+.pwdlg::backdrop{background:rgba(8,30,32,.45)}
+.pwdlg h2{font-family:var(--f-display);font-size:20px;margin:0 0 2px}
+.pwdlg .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13px;z-index:40;max-width:calc(100% - 32px)}
 #tip{position:fixed;z-index:35;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:7px 10px;border-radius:8px;white-space:pre-line;max-width:260px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 @media (prefers-reduced-motion:no-preference){.job,.cell,.tile{transition:background-color .15s,opacity .15s}}
@@ -304,6 +308,18 @@ table.mx td.pc{padding:0 12px;white-space:nowrap;font-family:var(--f-mono)}
   <div class="pop-g" id="popG"></div>
   <div class="pop-f"><span id="popHint"></span><button type="button" id="popToday">งวดปัจจุบัน</button></div>
 </div>
+<dialog class="pwdlg" id="pwDlg" aria-labelledby="pwT">
+  <h2 id="pwT">เปลี่ยนรหัสผ่าน</h2>
+  <div class="meta">บัญชี <b class="mono" id="pwWho"></b></div>
+  <form class="lform" id="pwForm">
+    <input class="sr" name="u" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+    <label for="pwOld">รหัสผ่านเดิม</label><input id="pwOld" name="old" type="password" autocomplete="current-password" required>
+    <label for="pwNew">รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)</label><input id="pwNew" name="p1" type="password" minlength="6" autocomplete="new-password" required>
+    <label for="pwNew2">ยืนยันรหัสผ่านใหม่</label><input id="pwNew2" name="p2" type="password" minlength="6" autocomplete="new-password" required>
+    <div class="err" id="pwErr" role="alert" hidden></div>
+    <div class="acts"><button class="btn" type="button" id="pwCancel">ยกเลิก</button><button class="btn primary" type="submit" id="pwSave">บันทึก</button></div>
+  </form>
+</dialog>
 <div id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -402,7 +418,7 @@ function randHex(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); ret
 function authBar(){
   if (!S.db) return "";
   if (loggedIn()) { const a = acct(); const r = roleOf(S.loginUser, a);
-    return `<div class="notice auth"><span>เข้าสู่ระบบเป็น <b class="mono">${esc(S.loginUser)}</b> · ${r==="user" ? "ผู้บันทึก ฝ่าย "+esc((a.depts||[]).join(", ")||"–") : ROLE_T[r]||r}</span><button class="btn" data-act="logout">ออกจากระบบ</button></div>`; }
+    return `<div class="notice auth"><span>เข้าสู่ระบบเป็น <b class="mono">${esc(S.loginUser)}</b> · ${r==="user" ? "ผู้บันทึก ฝ่าย "+esc((a.depts||[]).join(", ")||"–") : ROLE_T[r]||r}</span><button class="btn" data-act="my-pw">เปลี่ยนรหัสผ่าน</button><button class="btn" data-act="logout">ออกจากระบบ</button></div>`; }
   if (!S.writable) return `<div class="notice">โหมดดูอย่างเดียว · การบันทึกสถานะทำได้เฉพาะผู้ใช้ที่ได้รับสิทธิ์</div>`;
   if (!S.accounts) return `<div class="notice">กำลังโหลดบัญชีผู้ใช้…</div>`;
   return `<form class="notice auth" id="loginForm"><span>เข้าสู่ระบบเพื่อบันทึกสถานะ</span>
@@ -840,7 +856,7 @@ function renderSetup(){
         <td><form class="inline" data-form="u-pw" data-u="${esc(u)}"><input type="password" name="p" minlength="6" placeholder="อย่างน้อย 6 ตัว" autocomplete="new-password" required style="width:140px" aria-label="รหัสผ่านใหม่ของ ${esc(u)}"><button class="btn sm" type="submit">ตั้ง</button></form></td>
         <td>${me ? "" : `<button class="xbtn" data-act="u-del" data-u="${esc(u)}" aria-label="ลบผู้ใช้ ${esc(u)}">×</button>`}</td></tr>`; }).join("") +
     `</tbody></table></div><form class="panel-b inline" id="addUser"><span class="meta">เพิ่มผู้ใช้</span><input class="fld" name="u" placeholder="ชื่อผู้ใช้ (ตั้งได้อิสระ)" required maxlength="60" style="width:180px" autocomplete="off"><input class="fld" type="password" name="p" minlength="6" placeholder="รหัสผ่าน (≥ 6 ตัว)" required style="width:160px" autocomplete="new-password"><select class="fld" name="role"><option value="user">ผู้บันทึก</option><option value="viewer">ผู้ดูอย่างเดียว</option><option value="admin">ผู้ดูแลระบบ</option></select><span class="meta">ฝ่าย:</span>${deptBoxes("d", [dept], false)}<button class="btn primary" type="submit">+ เพิ่มผู้ใช้</button></form>
-    <div class="meta" style="padding:0 18px 14px">ส่งลิงก์ให้ผู้ใช้ แล้วเข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่านนี้ได้เลย · ผู้ใช้เปลี่ยนรหัสผ่านของตัวเองได้ที่แถวของตัวเอง (ช่อง "ตั้งรหัสผ่านใหม่")</div></section>`;
+    <div class="meta" style="padding:0 18px 14px">ส่งลิงก์ให้ผู้ใช้ แล้วเข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่านนี้ได้เลย · ผู้ใช้ทุกคนเปลี่ยนรหัสผ่านของตัวเองได้ที่หน้าบันทึกสถานะ (ปุ่ม "เปลี่ยนรหัสผ่าน") · ถ้าลืมรหัส ให้ผู้ดูแลระบบตั้งใหม่ในตารางนี้</div></section>`;
   return h + `</div>`;
 }
 
@@ -964,6 +980,7 @@ async function afterLogin(user){
   await reloadAll(); startRealtime();
 }
 async function doLogout(msg){
+  closePw();
   try { if (rtChannel) { await sb.removeChannel(rtChannel); } } catch(e) {}
   rtChannel = null;
   try { await sb.auth.signOut(); } catch(e) {}
@@ -973,6 +990,41 @@ async function doLogout(msg){
   if (S.view === "setup") location.hash = "tasks";
   render();
 }
+
+/* ---------- change own password (every role) ---------- */
+// lives outside #main so realtime re-renders never clear what is being typed
+const pwDlg = document.getElementById("pwDlg"), pwForm = document.getElementById("pwForm");
+const pwErr = m => { const e = document.getElementById("pwErr"); e.textContent = m || ""; e.hidden = !m; };
+function closePw(){ pwForm.reset(); pwErr(""); if (pwDlg.open) pwDlg.close(); }
+function openPw(){
+  if (!sb || !loggedIn()) return;
+  pwForm.reset(); pwErr(""); pwForm.u.value = S.loginUser; document.getElementById("pwWho").textContent = S.loginUser;
+  pwDlg.showModal(); pwForm.old.focus();
+}
+document.getElementById("pwCancel").onclick = closePw;
+pwDlg.addEventListener("close", () => { pwForm.reset(); pwErr(""); });
+pwForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const old = pwForm.old.value, p = pwForm.p1.value, btn = document.getElementById("pwSave");
+  if (btn.disabled) return;
+  if (p.length < 6) return pwErr("รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัว");
+  if (p !== pwForm.p2.value) return pwErr("รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน");
+  if (p === old) return pwErr("รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม");
+  pwErr(""); btn.disabled = true; btn.textContent = "กำลังบันทึก…";
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data || !data.session) return pwErr("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่");
+    // check the old password with a separate client so the current session is untouched
+    const tmp = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mec-pwcheck"}});
+    const c = await tmp.auth.signInWithPassword({email: data.session.user.email, password: old});
+    if (c.error) return pwErr(c.error.code==="invalid_credentials" || /invalid login/i.test(c.error.message||"") ? "รหัสผ่านเดิมไม่ถูกต้อง" : "ตรวจรหัสผ่านเดิมไม่ได้: "+errMsg(c.error));
+    const r = await sb.auth.updateUser({password: p});
+    if (r.error){ try { await tmp.auth.signOut({scope: "local"}); } catch(e) {}
+      return pwErr(r.error.code==="weak_password" ? "รหัสผ่านใหม่สั้นหรือง่ายเกินไป" : "เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errMsg(r.error)); }
+    closePw(); toast("เปลี่ยนรหัสผ่านแล้ว ครั้งหน้าใช้รหัสใหม่");
+  } catch(err){ pwErr("เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errMsg(err)); }
+  finally { btn.disabled = false; btn.textContent = "บันทึก"; }
+});
 
 /* ---------- writes ---------- */
 const chains = {};
@@ -1038,6 +1090,7 @@ main.addEventListener("click", async e => {
     writeItem(b.dataset.d, b.dataset.c, b.dataset.n, patch);
     if (S.tStatus && S.tStatus!=="all") toast(`บันทึกข้อ ${b.dataset.n} เป็น "${s==="done"?"ปิดแล้ว":s==="none"?"O ไม่มีรายการ":"ยังไม่ปิด"}" แล้ว`);
   }
+  else if (a==="my-pw"){ openPw(); }
   else if (a==="logout"){ await doLogout(); }
   // setup (admins only — also enforced by database policies)
   else if (!isSuper()) return;
