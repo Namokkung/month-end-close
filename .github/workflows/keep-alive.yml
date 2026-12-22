@@ -1,0 +1,27 @@
+name: Keep database awake
+
+# Supabase free projects are paused after a stretch without use.
+# Once a day this makes one read-only request, which returns no app data.
+# If the database is down the run fails and GitHub emails the repo owner.
+on:
+  schedule:
+    - cron: "17 1 * * *" # 08:17 Thailand time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query the database
+        run: |
+          url=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' config.js | head -n1)
+          key=$(sed -nE 's/.*supabaseAnonKey[^"]*"([^"]+)".*/\1/p' config.js | head -n1)
+          test -n "$url" && test -n "$key"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 3 --retry-all-errors --retry-delay 10 -H "apikey: $key" "$url/rest/v1/depts?select=code&limit=1")
+          echo "HTTP $code"
+          test "$code" = "200"
